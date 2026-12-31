@@ -2,7 +2,7 @@
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.0-bi.2`  
+> **版本 / Version**：`0.7.1-bi.1`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
 > **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
 > **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
@@ -13,6 +13,7 @@
 > 项目名加后缀 `-bi` 以示区别，衍生关系详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
 
 > **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-llm-rate-limiter-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
+> **v0.7.1-bi.1 修订 / Revision**：旧配置 `strategy: "unlimited"` + 专属模型自动按 `unlimited-with-dedicated` 生效并染色，修复 `workbuddy-global/hy4.1-flash` 等专属规则未生效问题；显式选择「不含模型专属设置」写入 `strictUnlimited: true` 才全部放行；「+ 从列表选择」模型选择器改为 `position: fixed` 置顶模态弹窗，修复点不开问题。`npm test`：**929 passed, 0 failed**。
 
 ---
 

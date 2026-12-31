@@ -813,9 +813,10 @@ console.log("\\n[5e] unlimited strategy and zero-means-unlimited hints");
   check("zero-means-unlimited hint shown to the user",
     textOf(zeroTree).includes("数值填 0 表示该项不限制"));
 
-  // Default strategy when config omits it: unlimited, with explanation and banner.
+  // Explicit strict unlimited (no general AND no dedicated rules).
   const noStrategy = { ...CONFIG };
   delete noStrategy.strategy;
+  noStrategy.strictUnlimited = true;
   const unlimitedForm = makeForm(noStrategy);
   const unlimitedTree = await mount(Card, { view: "page", form: unlimitedForm, t: (k) => k, statusCall: () => undefined });
   const unlimitedSelect = collect(unlimitedTree, (n) => n.type === "select").find((n) => n.props.value === "unlimited");
@@ -833,6 +834,15 @@ console.log("\\n[5e] unlimited strategy and zero-means-unlimited hints");
     && textOf(unlimitedSelect).includes("不限制（含专属设置，通用不限速）")
     && textOf(unlimitedSelect).includes("令牌桶 (Token Bucket)")
     && textOf(unlimitedSelect).includes("滑动窗口 (Sliding Window)"));
+
+  // Legacy config (`strategy: unlimited` + dedicated models) enforces & colors
+  // dedicated rules automatically, without requiring a config edit.
+  const legacyForm = makeForm({ ...CONFIG, strategy: "unlimited", strictUnlimited: false });
+  const legacyTree = await mount(Card, { view: "page", form: legacyForm, t: (k) => k, statusCall: () => undefined });
+  check("legacy unlimited with dedicated models selects unlimited-with-dedicated",
+    collect(legacyTree, (n) => n.type === "select").find((n) => textOf(n).includes("令牌桶 (Token Bucket)"))?.props.value === "unlimited-with-dedicated");
+  check("legacy unlimited banner explains dedicated rules apply",
+    textOf(legacyTree).includes("已配置的专属规则正常生效"));
 
   // New strategy: unconfigured models stay unlimited, but dedicated rules apply.
   const withDedicated = makeForm({ ...CONFIG, strategy: "unlimited-with-dedicated" });
@@ -1085,15 +1095,23 @@ console.log("\n[7b] model rule hints and colour tones");
   check("other provider variant without exact rule is unconfigured",
     textOf(variants.rowOf("workbuddy-global/hy4.1-flash-paid")).includes("未单独配置 · 不受限") && variants.rowOf("workbuddy-global/hy4.1-flash-paid").props.className.includes("rlr-rule-off"));
 
-  // Unlimited strategy: everything is unthrottled, with a clear panel notice.
+  // Strict unlimited: everything is unthrottled, with a clear panel notice.
   const unlimited = await rowsFor(
-    { ...CONFIG, strategy: "unlimited", models: { "p/any": {} } },
+    { ...CONFIG, strategy: "unlimited", strictUnlimited: true, models: { "p/any": {} } },
     { ...SNAPSHOT, strategy: "unlimited", models: {} },
   );
   check("unlimited status notice shown",
     unlimited.text.includes("当前策略为「常规不限制（不含专属设置）」：所有模型请求直接放行，不执行并发与频率限制。"));
   check("unlimited rule row labelled + neutral class",
     textOf(unlimited.rowOf("p/any")).includes("不限制") && unlimited.rowOf("p/any").props.className.includes("rlr-rule-off"));
+
+  // Legacy unlimited + dedicated model: dedicated rule is colored & enforced.
+  const legacyRows = await rowsFor(
+    { ...CONFIG, strategy: "unlimited", models: { "p/any": {} } },
+    { ...SNAPSHOT, strategy: "unlimited", models: {} },
+  );
+  check("legacy unlimited shows dedicated rule as active",
+    textOf(legacyRows.rowOf("p/any")).includes("专用规则") && legacyRows.rowOf("p/any").props.className.includes("rlr-rule-dedicated"));
 
   // Zero-valued limits from token-bucket / sliding-window report as unlimited.
   const zeroTb = await rowsFor(
@@ -1379,6 +1397,12 @@ console.log("\n[13] model picker — manual-select list + batch");
   await settle();
   let text = textOf(tree);
   check("picker opens with manual-select title", text.includes("从列表选择模型（可多选）"));
+  const overlay = collect(tree, (n) => n.props?.className === "rlr-pickerOverlay")[0];
+  const dialog = collect(tree, (n) => n.props?.role === "dialog")[0];
+  check("picker renders as a fixed modal overlay", overlay !== undefined && dialog !== undefined);
+  check("picker CSS uses fixed positioning above page content",
+    String(appendedTags[0]?.textContent ?? "").includes(".rlr-pickerOverlay{position:fixed")
+    && String(appendedTags[0]?.textContent ?? "").includes("z-index:2147483000"));
   check("picker lists provider groups with friendly names", text.includes("WorkBuddy（workbuddy）") && text.includes("DeepSeek（deepseek）"));
   check("picker lists every catalog model as provider/model", text.includes("workbuddy/hy4.1-flash") && text.includes("workbuddy/other") && text.includes("deepseek/deepseek-chat"));
   const alreadyInput = rowInput(tree, "deepseek/deepseek-chat");

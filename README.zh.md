@@ -5,7 +5,7 @@
 [![author](https://img.shields.io/badge/author-BiCang-blue.svg)](https://github.com/etkane)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-817%20passing-brightgreen.svg)](test-config-schema.mjs)
+[![Tests](https://img.shields.io/badge/tests-929%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 > **【来源】程序**：本项目衍生自 **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
 > （npm 包名 `@leaf233/dsh-llm-rate-limiter`，基线版本 `0.7.0`，MIT 许可，原作者 **Leafyezi233** 保留全部原版权）。
@@ -21,11 +21,11 @@
 
 - **按模型限速** —— 每个 `provider/model` 独立的并发数、RPM 与突发容量限制
 - **按用户可见名称区分计费变体** —— 免费与收费变体优先显示模型目录里的可见价格名（如「Hy4.1 flash · x0.00」与「Hy4.1 flash · x0.03」），并同时保留原始 `provider/model`；每个变体独立精确配置与独立计数（v0.7.0 起）
-- **三种通用模式** —— 令牌桶（允许突发）、滑动窗口（平滑、严格 RPM），以及「不限制（含模型专属设置）」：跳过通用规则但仍执行已启用的专属规则；常规「不限制（不含模型专属设置）」则全部放行
+- **三种通用模式** —— 令牌桶（允许突发）、滑动窗口（平滑、严格 RPM），以及「不限制（含模型专属设置）」：跳过通用规则但仍执行已启用的专属规则；常规「不限制（不含模型专属设置）」则全部放行。旧配置 `strategy: "unlimited"` 且已配专属规则时自动按「不限制（含模型专属设置）」生效并染色，无需改配置；显式选择「不含模型专属设置」才写入 `strictUnlimited: true` 全部放行（v0.7.1-bi.1 起）
 - **专属规则优先且可暂停** —— 即使通用模式为不限速，未暂停的专属规则依然生效；通过 `models.<key>.enabled: false` 暂停单条专属规则而不必删除（v0.7.0 起）
 - **排队模式** —— 被限流的请求排队等待，有槽位空出时放行
 - **拒绝模式** —— 被限流的请求立即失败（可与 `dsh-llm-retry` 配合自动退避重试）
-- **交互式界面** —— DSH 设置 → 插件页内的可展开配置卡片
+- **交互式界面** —— DSH 设置 → 插件页内的可展开配置卡片；「+ 从列表选择」模型选择器改为置顶模态弹窗，任意滚动位置均可打开（v0.7.1-bi.1 起）
 - **左侧扩展栏入口** —— 在左侧「扩展」区显示「LLM 调用限速」标题（默认显示；配置页可勾选关闭）
 - **模型目录多选** —— 设置页可打开模型目录列表，搜索并批量添加模型，也可继续手动输入 `provider/model`
 - **黑白名单** —— 对**未单独配置**的模型生效：黑名单只对名单内模型执行通用规则，白名单只对名单内模型跳过通用规则

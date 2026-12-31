@@ -5,7 +5,7 @@
 [![author](https://img.shields.io/badge/author-BiCang-blue.svg)](https://github.com/etkane)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-817%20passing-brightgreen.svg)](test-config-schema.mjs)
+[![Tests](https://img.shields.io/badge/tests-929%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 > **【来源】/ Upstream attribution**：This `-bi` derivative is built on
 > **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**

@@ -726,6 +726,42 @@ console.log("\n[15] unlimited-with-dedicated, dedicated priority and pause");
   check("events carry provider", snap.value.events.every((e) => e.provider === "p"));
 }
 
+console.log("\n[16] legacy strategy=unlimited with dedicated models enforces dedicated rules");
+{
+  const u = boot({ config: {
+    enabled: true,
+    strategy: "unlimited",
+    onThrottled: "reject",
+    defaults: { maxConcurrent: 5, maxRpm: 60, burstSize: 1, refillRate: 0.001 },
+    models: { "p/dedicated": { maxConcurrent: 5, maxRpm: 60, burstSize: 1, refillRate: 0.001 } },
+  } });
+  const rejected = (out) => out.some((c) => c.reason?.failure?.code === "RATE_LIMIT");
+  const out1 = await u.run({ provider: "p", model: "dedicated" });
+  const out2 = await u.run({ provider: "p", model: "dedicated" });
+  check("legacy unlimited enforces dedicated rule", !rejected(out1) && rejected(out2));
+  const out3 = await u.run({ provider: "p", model: "general" });
+  check("legacy unlimited still passes unconfigured model", !rejected(out3));
+  const snap = await u.channels.get(CHANNEL)("snapshot", {});
+  check("legacy unlimited reports effective strategy", snap.value.strategy === "unlimited-with-dedicated", String(snap.value.strategy));
+}
+
+console.log("\n[17] strictUnlimited:true bypasses dedicated rules");
+{
+  const u = boot({ config: {
+    enabled: true,
+    strategy: "unlimited",
+    strictUnlimited: true,
+    onThrottled: "reject",
+    defaults: { maxConcurrent: 5, maxRpm: 60, burstSize: 1, refillRate: 0.001 },
+    models: { "p/dedicated": { maxConcurrent: 5, maxRpm: 60, burstSize: 1, refillRate: 0.001 } },
+  } });
+  const rejected = (out) => out.some((c) => c.reason?.failure?.code === "RATE_LIMIT");
+  for (let i = 0; i < 4; i += 1) {
+    const out = await u.run({ provider: "p", model: "dedicated" });
+    check("strict unlimited passes dedicated model", !rejected(out));
+  }
+}
+
 /* ── shutdown: run every effect disposer so no strategy timer keeps Node alive ── */
 for (const h of liveContexts) h.dispose();
 
