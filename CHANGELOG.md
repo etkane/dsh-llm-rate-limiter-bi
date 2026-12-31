@@ -4,6 +4,42 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.1-bi.2] - 2026-12-31
+
+### Changed
+
+- **Fully Chinese live status panel.** Event names, hit-rule labels and
+  sliding-window rate units are rendered in Chinese; CSS classes and `data-*`
+  attributes are unchanged.
+- **No English `-paid` / `-free` suffix in visible model keys.** Model keys in
+  live status, log rows, dedicated config rows and the picker modal show
+  `provider/model（收费变体）` / `（免费变体）`; the exact real key remains on
+  hover (`title`), `data-key`, and for copy / one-click dedicated-rule actions.
+- 936 tests passing.
+
+## [0.7.1] - 2026-12-31
+
+### Fixed
+
+- **Legacy `unlimited` configs now enforce dedicated model rules.** Existing
+  configs with `strategy: "unlimited"` and per-model `models` rules are
+  automatically treated as `unlimited-with-dedicated` at runtime, in the
+  status panel, and in event logs, so dedicated rules (e.g.
+  `workbuddy-global/hy4.1-flash`) actually throttle and colour models.
+  Selecting the classic "Unlimited (without dedicated rules)" strategy in the
+  UI writes `strictUnlimited: true` to opt out of all rules explicitly.
+- **Model picker can always be opened.** The "+ Choose from list" dialog is
+  now a `position: fixed` modal overlay with a `role="dialog"` centred panel
+  instead of an inline dropdown that could be clipped or scrolled out of view.
+
+### Changed
+
+- Package version bumped to `0.7.1`; 936 tests passing.
+- Package `main`/exports entry points to `lib/index-hot.js` (identical to
+  `lib/index.js`) so a running DSH host picks up this fix through plugin
+  hot reload despite Node's ESM import cache; after a host restart the entry
+  may be restored to `lib/index.js`.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

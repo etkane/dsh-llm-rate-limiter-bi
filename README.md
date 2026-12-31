@@ -1,16 +1,10 @@
-# dsh-llm-rate-limiter-bi
+# dsh-llm-rate-limiter
 
-[![npm](https://img.shields.io/npm/v/dsh-llm-rate-limiter-bi.svg)](https://www.npmjs.com/package/dsh-llm-rate-limiter-bi)
+[![npm](https://img.shields.io/npm/v/@leaf233/dsh-llm-rate-limiter.svg)](https://www.npmjs.com/package/@leaf233/dsh-llm-rate-limiter)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![author](https://img.shields.io/badge/author-BiCang-blue.svg)](https://github.com/etkane)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-929%20passing-brightgreen.svg)](test-config-schema.mjs)
-
-> **【来源】/ Upstream attribution**：This `-bi` derivative is built on
-> **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
-> (npm `@leaf233/dsh-llm-rate-limiter`, base version `0.7.0`, MIT License; original author **Leafyezi233** retains all original copyright).
-> Modified and published by **BiCang** with the `-bi` suffix. See [NOTICE](NOTICE), [LICENSE](LICENSE) and [RELEASE-发布说明.md](RELEASE-发布说明.md).
+[![Tests](https://img.shields.io/badge/tests-936%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 English | [中文](README.zh.md)
 
@@ -22,11 +16,11 @@ Per-model LLM call rate limiter for [DeepSeek Harness](https://github.com/deepse
 
 - **Per-model rate limiting** — independent concurrency, RPM, and burst limits for each `provider/model`
 - **Billing variants by visible name** — free and paid variants of the same model are shown with the catalogue's visible price label (e.g. `Hy4.1 flash · x0.00` and `Hy4.1 flash · x0.03`), with the raw `provider/model` key alongside; each variant has an exact, independent rule and counters (v0.7.0)
-- **Three general modes** — Token Bucket (allows bursts), Sliding Window (smooth, strict RPM), and **Unlimited (with dedicated rules)** which bypasses general rules while still enforcing enabled per-model rules; the classic **Unlimited (without dedicated rules)** bypasses everything
+- **Three general modes** — Token Bucket (allows bursts), Sliding Window (smooth, strict RPM), and **Unlimited (with dedicated rules)** which bypasses general rules while still enforcing enabled per-model rules; the classic **Unlimited (without dedicated rules)** bypasses everything. Legacy configs with `strategy: "unlimited"` plus dedicated models are automatically upgraded to the effective "Unlimited (with dedicated rules)" mode (v0.7.1); set `strictUnlimited: true` only when you want the classic bypass-everything behaviour
 - **Dedicated rules take priority** — a per-model rule overrides general rules even when the general mode is unlimited; pause any dedicated rule with `models.<key>.enabled: false` without deleting it (v0.7.0)
 - **Queue mode** — throttled requests wait in queue and are released when a slot opens
 - **Reject mode** — throttled requests fail immediately (integrates with `dsh-llm-retry` for auto-backoff)
-- **Interactive GUI** — collapsible card in DSH Settings → Plugins → Configurable
+- **Interactive GUI** — collapsible card in DSH Settings → Plugins → Configurable; the "+ Choose from list" model picker opens as a fixed modal above the settings page, so it stays visible and clickable on any scroll position (v0.7.1)
 - **Left sidebar entry** — shows an "LLM Rate Limiter" title under Extensions (on by default; toggle off in the config page)
 - **Model catalog multi-select** — open a searchable model list and batch-add models, or keep typing `provider/model` manually
 - **Blacklist / whitelist** — applies to models **without their own override**: blacklist runs the general rules only for listed models; whitelist skips the general rules only for listed models
@@ -145,9 +139,9 @@ llm-retry-guard:
 ### Option 1: npm (recommended)
 
 ```bash
-dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> @leaf233/dsh-llm-rate-limiter
 # or, inside the profile directory:
-pnpm add dsh-llm-rate-limiter-bi
+pnpm add @leaf233/dsh-llm-rate-limiter
 ```
 
 ### Option 2: local path (development)
@@ -166,7 +160,7 @@ dsh plugin add ./path/to/dsh-llm-rate-limiter   # default profile
 ### Option 3: from GitHub
 
 ```bash
-dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> github:Leafyezi233/dsh-llm-rate-limiter
 ```
 
 > ⚠️ **Important**: Git-hosted plugins are blocked by pnpm's `allowBuilds` restriction on first install. If the install fails, check the error message for the exact key pnpm suggests, then add it to your profile's `pnpm-workspace.yaml`:
@@ -174,7 +168,7 @@ dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
 > ```yaml
 > pnpm:
 >   allowBuilds:
->     - 'dsh-llm-rate-limiter-bi'
+>     - '@leaf233/dsh-llm-rate-limiter'
 > ```
 >
 > Then re-run the install command.
@@ -299,7 +293,7 @@ Agent Turn
 
 ```bash
 # Clone
-git clone https://github.com/etkane/dsh-llm-rate-limiter-bi.git
+git clone https://github.com/Leafyezi233/dsh-llm-rate-limiter.git
 cd dsh-llm-rate-limiter
 
 # Install deps

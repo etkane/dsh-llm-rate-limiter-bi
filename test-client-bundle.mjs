@@ -946,7 +946,7 @@ check("token bucket model row", liveText.includes("deepseek/deepseek-chat"));
 check("token bucket tokens shown", liveText.includes("7.5/10"));
 check("token bucket labelled", liveText.includes("令牌桶"));
 check("sliding window model row", liveText.includes("openai/gpt-4o"));
-check("sliding window rpm shown", liveText.includes("3/3 rpm"));
+check("sliding window rate shown in Chinese", liveText.includes("3/3 次/分"));
 check("sliding window labelled", liveText.includes("滑动窗口"));
 check("concurrency shown", liveText.includes("并发 2/5"));
 check("queued badge shown", liveText.includes("排队 1"));
@@ -956,7 +956,10 @@ check("near-limit bar flagged (window 3/3 = 100%)",
   liveClasses.some((c) => c === "rlr-barFill rlr-barFillWarn"));
 check("event log rendered", liveClasses.some((c) => c.includes("rlr-logRow")));
 eq("event log shows all three events", collect(liveTree, (n) => typeof n.props?.className === "string" && n.props.className.startsWith("rlr-logRow")).length, 3);
-check("newest event first", liveText.indexOf("timeout") < liveText.indexOf("rejected"));
+const evNodes = collect(liveTree, (n) => typeof n.props?.className === "string" && n.props.className.includes("rlr-logEv"));
+check("newest event first", evNodes.length === 3 && evNodes[0].props.children === "超时"
+  && evNodes[1].props.children === "拒绝" && evNodes[2].props.children === "通过");
+check("live event labels are Chinese", evNodes.every((n) => !/^[a-z-]+$/.test(String(n.props.children))));
 check("granted event coloured ok", liveClasses.some((c) => c.includes("rlr-logEvOk")));
 check("rejected event coloured err", liveClasses.some((c) => c.includes("rlr-logEvErr")));
 check("wait time rendered in the log", liveText.includes("等待 4.2s"));
@@ -988,7 +991,8 @@ console.log("\n[7b] model rule hints and colour tones");
     const text = textOf(tree);
     unmount();
     h.dispose();
-    const rowOf = (key) => rows.find((r) => textOf(r).includes(key));
+    const rowOf = (key) => rows.find((r) => textOf(r).includes(key)
+      || collect(r, (n) => n.props?.["data-key"] === key || n.props?.title === key).length > 0);
     return { rows, text, rowOf };
   }
 
@@ -1545,23 +1549,29 @@ console.log("\n[13b] picker shows billing variants by visible name");
   const vSettle = async () => { vTree = await rerender(vCard.component, vProps); return vTree; };
   const vBtn = (needle) => buttonsOf(vTree).find((b) => textOf(b).includes(needle));
   const vRows = () => collect(vTree, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-pickRow"));
-  const vRowOf = (key) => vRows().find((r) => collect(r, (n) => n.props?.className === "rlr-pickKey").some((n) => textOf(n).trim() === key));
+  const vRowOf = (key) => vRows().find((r) => collect(r, (n) => n.props?.className === "rlr-pickKey").some((n) => n.props?.["data-key"] === key));
   const vCheck = (key) => collect(vRowOf(key), (n) => n.type === "input")[0];
   const vSearch = () => collect(vTree, (n) => n.type === "input" && String(n.props?.placeholder || "").includes("搜索 provider"))[0];
   vBtn("从列表选择").props.onClick();
   await vSettle();
   const vTitles = collect(vTree, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-variantTag"));
   check("all billing ids listed separately",
-    textOf(vTree).includes("workbuddy/hy4.1-flash-paid") && textOf(vTree).includes("workbuddy/hy4.1-flash"));
+    collect(vTree, (n) => n.props?.["data-key"] === "workbuddy/hy4.1-flash-paid").length > 0
+    && collect(vTree, (n) => n.props?.["data-key"] === "workbuddy/hy4.1-flash").length > 0);
   check("x0.00 free quota shown with visible name", textOf(vRowOf("workbuddy/hy4.1-flash")).includes("Hy4.1 flash · x0.00"));
   check("x0.03 paid variant shown with visible name", textOf(vRowOf("workbuddy/hy4.1-flash-paid")).includes("Hy4.1 flash · x0.03"));
-  check("picker rows keep original provider/model key as secondary info",
-    textOf(vRowOf("workbuddy/hy4.1-flash-paid")).includes("workbuddy/hy4.1-flash-paid"));
+  check("picker rows translate -paid suffix into a Chinese variant label",
+    textOf(vRowOf("workbuddy/hy4.1-flash-paid")).includes("workbuddy/hy4.1-flash（收费变体）")
+    && !textOf(vRowOf("workbuddy/hy4.1-flash-paid")).includes("-paid")
+    && collect(vRowOf("workbuddy/hy4.1-flash-paid"), (n) => n.props?.className === "rlr-pickKey")
+      .some((n) => n.props?.["data-key"] === "workbuddy/hy4.1-flash-paid"),
+    textOf(vRowOf("workbuddy/hy4.1-flash-paid")));
   check("name already containing x0.05 is not suffixed twice",
     textOf(vRowOf("workbuddy/hy4.1-flash-x")).includes("Hy4.1 flash · x0.05")
     && !textOf(vRowOf("workbuddy/hy4.1-flash-x")).includes("x0.05 · x"), textOf(vRowOf("workbuddy/hy4.1-flash-x")));
-  check("directory entry without visible name falls back to variant tag",
-    vTitles.length === 1 && textOf(vRowOf("workbuddy/hy4.1-flash-unlabeled-paid")).includes("变体 · paid"), String(vTitles.length));
+  check("directory entry without visible name falls back to Chinese variant tag",
+    vTitles.length === 1 && textOf(vRowOf("workbuddy/hy4.1-flash-unlabeled-paid")).includes("收费变体")
+    && !textOf(vRowOf("workbuddy/hy4.1-flash-unlabeled-paid")).includes("-paid"), String(vTitles.length));
   check("all variants independently selectable", vCheck("workbuddy/hy4.1-flash").props.disabled === false
     && vCheck("workbuddy/hy4.1-flash-paid").props.disabled === false);
 
@@ -1593,8 +1603,10 @@ console.log("\n[13b] picker shows billing variants by visible name");
   const modelKeysShownInRows = collect(vTree, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-modelKey")).map((n) => textOf(n).trim());
   check("configured rows show visible names for both variants",
     modelLabelsShown.includes("Hy4.1 flash · x0.00") && modelLabelsShown.includes("Hy4.1 flash · x0.03"), JSON.stringify(modelLabelsShown));
-  check("configured rows keep original keys as secondary info",
-    modelKeysShownInRows.includes("workbuddy/hy4.1-flash") && modelKeysShownInRows.includes("workbuddy/hy4.1-flash-paid"), JSON.stringify(modelKeysShownInRows));
+  check("configured rows show Chinese variant label without -paid, keeping real key in data-key",
+    modelKeysShownInRows.includes("workbuddy/hy4.1-flash")
+    && modelKeysShownInRows.includes("workbuddy/hy4.1-flash（收费变体）")
+    && !modelKeysShownInRows.some((s) => s.includes("-paid")), JSON.stringify(modelKeysShownInRows));
   unmount();
   vH.dispose();
 }
@@ -1632,7 +1644,13 @@ console.log("\n[13b] picker shows billing variants by visible name");
   const sText = textOf(sTree);
   check("live status rows show visible x0.00 and x0.03 names separately",
     sRows.length === 2 && sText.includes("Hy4.1 flash · x0.00") && sText.includes("Hy4.1 flash · x0.03"), sText.slice(0, 600));
-  check("live status rows still expose raw keys", sRows.every((r) => textOf(r).includes("workbuddy-global/hy4.1-flash")));
+  check("live status rows show Chinese variant keys without -paid, keeping real keys on hover",
+    !sText.includes("-paid")
+    && sText.includes("workbuddy-global/hy4.1-flash（收费变体）")
+    && sRows.some((r) => collect(r, (n) => n.props?.className === "rlr-mKey")
+      .some((n) => n.props?.["data-key"] === "workbuddy-global/hy4.1-flash-paid")
+      && collect(r, (n) => n.props?.className === "rlr-mNameCol")
+        .some((n) => n.props?.title === "workbuddy-global/hy4.1-flash-paid")), sText.slice(0, 600));
   unmount();
   sH.dispose();
 }
@@ -1956,6 +1974,8 @@ console.log("\n[14] log rule tones and quick actions");
   check("exempt log row neutral", logRows.some((r) => r.props.className.includes("rlr-logRowOff")));
   check("rejected log row coloured", logRows.some((r) => r.props.className.includes("rlr-logRowReject")));
   check("copyable provider/model keys shown in logs", textOf(tree).includes("p/dedicated") && textOf(tree).includes("p/general"));
+  check("log rule labels are Chinese", textOf(tree).includes("专用规则")
+    && textOf(tree).includes("通用默认") && textOf(tree).includes("通用规则豁免"));
   const copyBtns = collect(tree, (n) => n.type === "button" && textOf(n).trim() === "复制");
   check("copy button per log row", copyBtns.length === 4, String(copyBtns.length));
   copyBtns[0].props.onClick();
@@ -1982,6 +2002,39 @@ console.log("\n[14] log rule tones and quick actions");
     && textOf(tree).includes("显示「未调用」的模型仅表示尚无请求"));
   check("idle dedicated model shows its rule parameters",
     textOf(tree).includes("专属参数：并发 1 · RPM 继承"));
+  unmount();
+  h.dispose();
+}
+
+/* ══ 15. billing variant raw keys are never exposed in visible text ══ */
+console.log("\n[15] Chinese variant key display");
+{
+  const paidSnap = {
+    ...SNAPSHOT,
+    events: [{ event: "granted", model: "workbuddy/hy4.1-flash-paid", rule: "unlimited", ts: 1760000000000 }],
+  };
+  const rpc = makeRpc({ snapshot: paidSnap });
+  const h = makeContext({ get: rpc.ctxGet });
+  mod.apply(h.ctx);
+  const injected = regOf(h, "plugins.item", "llm-rate-limiter").meta.inject();
+  const form = makeForm(CONFIG);
+  const tree = await mountExpanded({ view: "page", form, t: (k) => k, statusCall: injected.statusCall });
+  await flush();
+  const keyNode = collect(tree, (n) => n.props?.className === "rlr-logModelKey")[0];
+  check("log displays Chinese variant key, never -paid",
+    keyNode !== undefined && textOf(keyNode).trim() === "workbuddy/hy4.1-flash（收费变体）"
+    && !textOf(tree).includes("-paid"), textOf(keyNode));
+  eq("log key node keeps exact real key in data-key", keyNode.props["data-key"], "workbuddy/hy4.1-flash-paid");
+  check("log key hover title carries real key", String(keyNode.props.title).includes("workbuddy/hy4.1-flash-paid"));
+  const paidRow = collect(tree, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-logRow"))[0];
+  collect(paidRow, (n) => n.type === "button" && textOf(n).trim() === "复制")[0].props.onClick();
+  await flush();
+  eq("copy still uses the exact real key", copiedText, "workbuddy/hy4.1-flash-paid");
+  collect(paidRow, (n) => n.type === "button" && textOf(n).trim() === "设为专属")[0].props.onClick();
+  await flush();
+  check("quick dedicated action still uses the exact real key",
+    form.ops.some((op) => op.op === "set" && op.path[1] === "workbuddy/hy4.1-flash-paid"),
+    JSON.stringify(form.ops.slice(-2)));
   unmount();
   h.dispose();
 }

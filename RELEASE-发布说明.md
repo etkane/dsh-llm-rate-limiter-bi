@@ -2,7 +2,7 @@
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.1-bi.1`  
+> **版本 / Version**：`0.7.1-bi.2`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
 > **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
 > **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
@@ -13,7 +13,8 @@
 > 项目名加后缀 `-bi` 以示区别，衍生关系详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
 
 > **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-llm-rate-limiter-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
-> **v0.7.1-bi.1 修订 / Revision**：旧配置 `strategy: "unlimited"` + 专属模型自动按 `unlimited-with-dedicated` 生效并染色，修复 `workbuddy-global/hy4.1-flash` 等专属规则未生效问题；显式选择「不含模型专属设置」写入 `strictUnlimited: true` 才全部放行；「+ 从列表选择」模型选择器改为 `position: fixed` 置顶模态弹窗，修复点不开问题。`npm test`：**929 passed, 0 failed**。
+> **v0.7.1-bi.1 修订 / Revision**：旧配置 `strategy: "unlimited"` + 专属模型自动按 `unlimited-with-dedicated` 生效并染色，修复 `workbuddy-global/hy4.1-flash` 等专属规则未生效问题；显式选择「不含模型专属设置」写入 `strictUnlimited: true` 才全部放行；「+ 从列表选择」模型选择器改为 `position: fixed` 置顶模态弹窗，修复点不开问题。`npm test`：**931 passed, 0 failed**。
+> **v0.7.1-bi.2 修订 / Revision**：实时状态面板全面中文化（事件、命中规则、滑动窗口速率）；模型键中的 `-paid` / `-free` 后缀在界面显示为「收费变体」/「免费变体」，不再露出英文 `paid`，鼠标悬停可查看真实键，复制与「设为专属」仍使用精确真实键。`npm test`：**936 passed, 0 failed**。
 
 ---
 
@@ -34,7 +35,7 @@
 
 ![按可见计费变体区分](assets/billing-variants.svg)
 
-- 同一供应商下同名模型可能有免费/收费多个计费档位（例如 `Hy4.1 flash · x0.00` 与 `Hy4.1 flash · x0.03`）。插件优先读取模型目录里的**用户可见名称（含倍率后缀）**展示，同时保留原始 `provider/model` 键。
+- 同一供应商下同名模型可能有免费/收费多个计费档位（例如 `Hy4.1 flash · x0.00` 与 `Hy4.1 flash · x0.03`）。插件优先读取模型目录里的**用户可见名称（含倍率后缀）**展示；模型键中的 `-paid` / `-free` 后缀改为中文「收费变体」/「免费变体」，不再露出英文 `paid`，真实键保留在悬停提示与 `data-key`，复制与「设为专属」仍使用精确真实键。
 - 每个变体按**精确 `provider/model` 键**独立匹配规则与独立计数，不再通过猜测 `-paid` / `-free` 后缀继承，避免免费与收费档位串用同一条限流规则。
 - 本机实测配置 4 个变体：`workbuddy-global/hy4.1-flash`、`workbuddy-global/hy4.1-flash-paid`、`workbuddy/hy4.1-flash`、`workbuddy/hy4.1-flash-paid`，均生效。
 
@@ -56,6 +57,7 @@
 
 - 全量测试：`npm test` → **817 passed, 0 failed**（策略、模型规则、RPC、重试保护、客户端 bundle、Host 集成、状态路由、配置 Schema）。
 - 安装校验：`node tools/verify-install.mjs` → **39 passed, 0 failed**。
+- v0.7.1-bi.2 回归：`npm test` → **936 passed, 0 failed**（含全中文提示、付费/免费变体中文显示、真实键复制与一键专属断言）。
 
 ```bash
 # npm 安装（推荐）
@@ -89,7 +91,7 @@ This `-bi` derivative builds on **Leafyezi233/dsh-llm-rate-limiter** (`0.7.0`, M
 
 - Chinese status summary counts configured / active / paused dedicated rules and actually called models, clarifying that "not called" does not mean "not limited".
 - `logRetention` controls how many live log rows are kept (default 32).
-- Log rows are coloured by the rule actually in force and show the copyable provider/model key, with one-click "Copy" and "Set as dedicated".
+- Log rows are coloured by the rule actually in force and show the Chinese variant label (real key on hover, copied / used by "Set as dedicated" verbatim), with one-click "Copy" and "Set as dedicated".
 
 ### 4. Cross-plugin settings bridge
 
@@ -98,6 +100,7 @@ This `-bi` derivative builds on **Leafyezi233/dsh-llm-rate-limiter** (`0.7.0`, M
 ### 5. Verification and installation
 
 - `npm test`: **817 passed, 0 failed**; `node tools/verify-install.mjs`: **39 passed, 0 failed**.
+- v0.7.1-bi.2 regression: `npm test` **936 passed, 0 failed** (Chinese status hints, Chinese variant labels, exact real key for copy / one-click dedicated rule).
 
 ```bash
 dsh plugin add <your-profile> dsh-llm-rate-limiter-bi

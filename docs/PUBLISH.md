@@ -17,7 +17,7 @@ cd D:/work/dsh-llm-rate-limiter-bi
 npm test
 ```
 
-预期：`929 passed, 0 failed`（8 个测试文件）。
+预期：`931 passed, 0 failed`（8 个测试文件）。
 
 ## 2. GitHub
 
