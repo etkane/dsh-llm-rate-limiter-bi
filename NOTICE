@@ -1,0 +1,19 @@
+dsh-llm-rate-limiter-bi
+Copyright (c) 2026 BiCang
+
+This derivative work is based on:
+  dsh-llm-rate-limiter (@leaf233/dsh-llm-rate-limiter)
+  https://github.com/Leafyezi233/dsh-llm-rate-limiter
+  Copyright (c) 2025 Leafyezi233
+  Licensed under the MIT License
+  Base version: 0.7.0
+
+The original author Leafyezi233 retains all copyright in the original program.
+The -bi suffix marks this BiCang derivative build, which adds:
+  - dedicated-rule priority and pausable dedicated rules
+  - two unlimited modes (with / without dedicated rules)
+  - visible billing-variant model names (e.g. Hy4.1 flash · x0.00 / x0.03)
+  - configurable live-log retention, rule-coloured log rows and one-click dedicated setup
+  - Chinese status hints and dsh-llm-retry-guard settings bridge
+
+Licensed under the MIT License (see LICENSE).

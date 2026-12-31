@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <rect width="880" height="300" fill="#f7f8fc"/>
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#1f2937">实时状态与日志 / Live status &amp; log</text>
+  <rect x="24" y="54" width="832" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="42" y="80" font-size="13" fill="#1f2937">已配置 4 个模型专属规则（生效 4，暂停 0） · 实际调用过 2 个模型</text>
+  <text x="42" y="104" font-size="11" fill="#64748b">显示「未调用」的模型仅表示尚无请求，不代表限速未生效 · logRetention 可设保留条数</text>
+  <rect x="24" y="134" width="832" height="34" rx="6" fill="#ede9fe"/>
+  <text x="42" y="156" font-size="12" fill="#5b21b6">workbuddy-global/hy4.1-flash-paid  [专用规则 · 并发 2 / RPM 20]  复制  设为专属</text>
+  <rect x="24" y="176" width="832" height="34" rx="6" fill="#dbeafe"/>
+  <text x="42" y="198" font-size="12" fill="#1e40af">workbuddy-global/hy4.1-flash  [通用默认 · 排队中]  复制  设为专属</text>
+  <rect x="24" y="218" width="832" height="34" rx="6" fill="#fef3c7"/>
+  <text x="42" y="240" font-size="12" fill="#92400e">workbuddy/hy4.1-flash-paid  [黑名单 · 执行通用规则]  复制  设为专属</text>
+  <rect x="24" y="260" width="832" height="28" rx="6" fill="#dcfce7"/>
+  <text x="42" y="279" font-size="12" fill="#166534">workbuddy/hy4.1-flash  [白名单 · 豁免通用规则]  复制  设为专属</text>
+</svg>

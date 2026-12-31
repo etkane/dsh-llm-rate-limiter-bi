@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <rect width="880" height="330" fill="#f7f8fc"/>
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#1f2937">按可见计费变体区分 / Visible billing-variant rules</text>
+  <rect x="24" y="58" width="400" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="42" y="86" font-size="15" font-weight="600" fill="#0f172a">Hy4.1 flash · x0.00（免费）</text>
+  <text x="42" y="110" font-size="12" fill="#475569">workbuddy-global/hy4.1-flash</text>
+  <text x="42" y="132" font-size="12" fill="#475569">workbuddy/hy4.1-flash</text>
+  <text x="42" y="154" font-size="12" fill="#64748b">独立规则与独立计数 / independent counters</text>
+  <rect x="456" y="58" width="400" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="474" y="86" font-size="15" font-weight="600" fill="#0f172a">Hy4.1 flash · x0.03（收费）</text>
+  <text x="474" y="110" font-size="12" fill="#475569">workbuddy-global/hy4.1-flash-paid</text>
+  <text x="474" y="132" font-size="12" fill="#475569">workbuddy/hy4.1-flash-paid</text>
+  <text x="474" y="154" font-size="12" fill="#64748b">独立规则与独立计数 / independent counters</text>
+  <path d="M424 113 H456" stroke="#7c3aed" stroke-width="3" stroke-dasharray="5 4"/>
+  <text x="24" y="210" font-size="13" fill="#374151">同一供应商下同名基础模型的不同计费档位，按模型目录的用户可见名（含倍率后缀）展示并分别配置，不再猜测 -paid/-free 后缀。</text>
+  <text x="24" y="236" font-size="12" fill="#6b7280">Free and paid variants of the same model are matched by exact provider/model key and labelled with the catalogue's visible price tag.</text>
+  <rect x="24" y="262" width="832" height="46" rx="8" fill="#ede9fe"/>
+  <text x="42" y="290" font-size="12" fill="#5b21b6">实时日志可一键复制 provider/model 或「设为专属」，直接生成对应变体的专属规则 / Copy key or create dedicated rule in one click</text>
+</svg>

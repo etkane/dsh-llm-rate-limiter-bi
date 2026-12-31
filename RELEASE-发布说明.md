@@ -1,0 +1,109 @@
+# dsh-llm-rate-limiter-bi 发布说明 / Release Notes
+
+> **作者 / Author**：BiCang  
+> **日期 / Date**：2026-12-31  
+> **版本 / Version**：`0.7.0-bi.1`  
+> **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
+> **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
+> **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
+> **npm 包 / Package**：`dsh-llm-rate-limiter-bi`
+
+> **【来源】程序 / Upstream attribution**：本项目衍生自 **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
+> （基线版本 `0.7.0`，npm 包名 `@leaf233/dsh-llm-rate-limiter`，MIT 许可；原作者 **Leafyezi233** 保留全部原版权）。
+> 项目名加后缀 `-bi` 以示区别，衍生关系详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
+
+---
+
+## 一、中文说明
+
+本衍生版在保留原版「按模型独立并发 / RPM / 突发限流、排队与拒绝、图形化配置、实时状态面板」的基础上，重点修复了**规则优先级**与**同模型多计费变体识别**两类实际使用问题，并补齐日志可配置与中文提示。
+
+### 1. 专属规则优先 + 可暂停 + 两种「不限制」
+
+![规则优先级](assets/rule-priority.svg)
+
+- 专属规则（模型单独配置）**始终高于**通用模式；即使通用模式为「不限制」，只要专属规则未暂停，就继续限流。
+- 通用模式新增 **「不限制（含模型专属设置）」**（默认，`strategy: unlimited`），与原有 **「不限制（不含模型专属设置）」**（`strategy: unlimited-exclusive`）区分；设置数值为 `0` 即表示不限制，界面同步提示。
+- 专属规则新增暂停开关 `models.<provider/model>.enabled: false`，暂停后保留参数、不删除配置。
+- 三个专属输入框（最大并发、每分钟请求数 RPM、突发容量）逐项增加中文说明，并提示留空/0 的含义。
+
+### 2. 按用户可见的计费变体名区分模型
+
+![按可见计费变体区分](assets/billing-variants.svg)
+
+- 同一供应商下同名模型可能有免费/收费多个计费档位（例如 `Hy4.1 flash · x0.00` 与 `Hy4.1 flash · x0.03`）。插件优先读取模型目录里的**用户可见名称（含倍率后缀）**展示，同时保留原始 `provider/model` 键。
+- 每个变体按**精确 `provider/model` 键**独立匹配规则与独立计数，不再通过猜测 `-paid` / `-free` 后缀继承，避免免费与收费档位串用同一条限流规则。
+- 本机实测配置 4 个变体：`workbuddy-global/hy4.1-flash`、`workbuddy-global/hy4.1-flash-paid`、`workbuddy/hy4.1-flash`、`workbuddy/hy4.1-flash-paid`，均生效。
+
+### 3. 实时状态、日志与快捷操作
+
+![实时状态与日志](assets/live-panel.svg)
+
+- 实时状态显示中文摘要（已配置专属规则数、生效/暂停数、实际调用模型数），并说明「未调用」仅表示尚无请求，不代表限速未生效。
+- 新增 `logRetention` 配置项，用户可自行选择实时运行日志保留条数（默认 32）。
+- 日志按实际生效规则染色（紫=专用、橙=黑名单、绿=白名单、蓝=通用默认、灰=豁免/已禁用），每条日志直接显示**模型提供方键**，可一键复制或「设为专属」，无需手工查键。
+- 从模型列表选择功能已修复弹层无法实际弹出的问题。
+
+### 4. 跨插件配置桥接与保存修复
+
+- 设置页挂载 `dsh-llm-retry-guard` 配置卡片（注明对应插件），通过 DSH `configEditor` 读取、校验并保存，保存后热重载目标插件，不直接改写 YAML。
+- 修复热重载短暂断连被误判为保存失败的问题。
+
+### 5. 验证与安装
+
+- 全量测试：`npm test` → **817 passed, 0 failed**（策略、模型规则、RPC、重试保护、客户端 bundle、Host 集成、状态路由、配置 Schema）。
+- 安装校验：`node tools/verify-install.mjs` → **39 passed, 0 failed**。
+
+```bash
+# npm 安装（推荐）
+dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+
+# GitHub 安装
+dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+```
+
+> 内部服务标识 `llm-rate-limiter`、HTTP 路径与配置字段保持与原版兼容，可与原版方案对照使用。
+
+---
+
+## 二、English Release Notes
+
+This `-bi` derivative builds on **Leafyezi233/dsh-llm-rate-limiter** (`0.7.0`, MIT) and keeps its per-model concurrency / RPM / burst limiting, queue/reject strategies, GUI configuration and live status panel. This release fixes rule priority and multi-billing-variant model identification, and adds configurable logs and clearer Chinese hints.
+
+### 1. Dedicated rules first, pausable, two "Unlimited" modes
+
+- A dedicated per-model rule always outranks the general mode. Even when the general mode is **Unlimited**, active dedicated rules still limit their models.
+- General mode now offers **Unlimited (with dedicated rules)** (`strategy: unlimited`, default) alongside **Unlimited (without dedicated rules)** (`strategy: unlimited-exclusive`). Setting a numeric limit to `0` means no limit, with an explicit UI hint.
+- Dedicated rules can be paused with `models.<provider/model>.enabled: false` without deleting their parameters.
+- All three dedicated inputs (max concurrency, RPM, burst capacity) have inline explanations.
+
+### 2. Billing variants by visible model name
+
+- Multiple billing tiers of the same model from one provider (e.g. `Hy4.1 flash · x0.00` and `Hy4.1 flash · x0.03`) are shown by their catalogue-visible name plus the raw `provider/model` key.
+- Each variant matches an exact `provider/model` key with independent rules and counters; no implicit `-paid` / `-free` suffix inheritance.
+
+### 3. Live status, logs and shortcuts
+
+- Chinese status summary counts configured / active / paused dedicated rules and actually called models, clarifying that "not called" does not mean "not limited".
+- `logRetention` controls how many live log rows are kept (default 32).
+- Log rows are coloured by the rule actually in force and show the copyable provider/model key, with one-click "Copy" and "Set as dedicated".
+
+### 4. Cross-plugin settings bridge
+
+- A `dsh-llm-retry-guard` configuration card (clearly labelled with the target plugin) reads, validates and saves via DSH `configEditor` and hot-reloads the target plugin; a transient disconnect during reload no longer reports a false save failure.
+
+### 5. Verification and installation
+
+- `npm test`: **817 passed, 0 failed**; `node tools/verify-install.mjs`: **39 passed, 0 failed**.
+
+```bash
+dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+# or
+dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+```
+
+Internal service id `llm-rate-limiter`, HTTP routes and config fields remain compatible with the upstream plugin.
+
+---
+
+**作者 / Author**：BiCang · **许可 / License**：MIT · **来源 / Upstream**：[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)

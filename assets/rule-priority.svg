@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="360" viewBox="0 0 880 360" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <rect width="880" height="360" fill="#f7f8fc"/>
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#1f2937">规则优先级 / Rule Priority (v0.7.0-bi.1)</text>
+  <rect x="24" y="56" width="210" height="64" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="42" y="82" font-size="14" font-weight="600" fill="#5b21b6">1. 专属规则 / Dedicated</text>
+  <text x="42" y="105" font-size="12" fill="#5b21b6">models.&lt;provider/model&gt;</text>
+  <rect x="270" y="56" width="210" height="64" rx="10" fill="#fef3c7" stroke="#d97706"/>
+  <text x="288" y="82" font-size="14" font-weight="600" fill="#92400e">2. 黑名单 / Blacklist</text>
+  <text x="288" y="105" font-size="12" fill="#92400e">仅执行通用规则</text>
+  <rect x="516" y="56" width="210" height="64" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="534" y="82" font-size="14" font-weight="600" fill="#166534">3. 白名单 / Whitelist</text>
+  <text x="534" y="105" font-size="12" fill="#166534">豁免通用规则</text>
+  <rect x="24" y="152" width="702" height="72" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="42" y="180" font-size="14" font-weight="600" fill="#1e40af">4. 通用模式 / General mode</text>
+  <text x="42" y="204" font-size="12" fill="#1e40af">token-bucket | sliding-window | unlimited (含专属) | unlimited-exclusive (不含专属)</text>
+  <text x="42" y="260" font-size="13" fill="#374151">专属模式暂停（enabled: false）仅停用该模型的专属规则，不删除配置；通用模式为「不限制（含模型专属设置）」时仍执行未暂停的专属规则。</text>
+  <text x="42" y="286" font-size="12" fill="#6b7280">Pausing a dedicated rule stops only that rule. "Unlimited (with dedicated rules)" still enforces active dedicated rules.</text>
+  <rect x="24" y="308" width="702" height="32" rx="6" fill="#e5e7eb"/>
+  <text x="42" y="329" font-size="12" fill="#374151">彩色规则标签：紫=专用 · 橙=黑名单 · 绿=白名单 · 蓝=通用默认 · 灰=豁免/已禁用</text>
+</svg>
