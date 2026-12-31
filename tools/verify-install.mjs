@@ -75,7 +75,7 @@ catch (err) { check("client bundle resolves", false, err.code + ": " + String(er
 console.log("\n[metadata] what the framework reads");
 const pkg = JSON.parse(readFileSync(join(WORKSPACE, "package.json"), "utf8"));
 check("package name is scoped", pkg.name === SCOPED, pkg.name);
-check("version is 0.7.1-bi.4", pkg.version === "0.7.1-bi.4", pkg.version);
+check("version is 0.7.1-bi.5", pkg.version === "0.7.1-bi.5", pkg.version);
 check("dsh.client.platform = web", pkg.dsh?.client?.platform === "web");
 check("client bundle dependency declared",
   pkg.dsh?.client?.inject?.includes("@deepseek-ai/dsh-client-connection"),

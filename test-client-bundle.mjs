@@ -2006,6 +2006,12 @@ console.log("\n[14] log rule tones and quick actions");
     && textOf(tree).includes("显示「未调用」的模型仅表示尚无请求"));
   check("idle dedicated model shows its rule parameters",
     textOf(tree).includes("专属参数：并发 1 · RPM 继承"));
+  check("model rows have a compact purpose hint",
+    textOf(tree).includes("下方每行 = 一个已配置或已调用的模型"));
+  const idleRows = collect(tree, (n) => typeof n?.props?.className === "string" && n.props.className.includes("rlr-mIdle"));
+  check("idle model row is compact (single line, no secondary block)",
+    idleRows.length === 1 && !collect(idleRows[0], (n) => n?.props?.className === "rlr-mSub").length
+    && typeof idleRows[0].props.title === "string" && idleRows[0].props.title.includes("真实键："));
   unmount();
   h.dispose();
 }

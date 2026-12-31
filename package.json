@@ -1,6 +1,6 @@
 {
   "name": "dsh-llm-rate-limiter-bi",
-  "version": "0.7.1-bi.4",
+  "version": "0.7.1-bi.5",
   "description": "Per-model LLM call rate limiter for DeepSeek Harness (BiCang fork of Leafyezi233/dsh-llm-rate-limiter 0.7.0): billing-variant rules, dedicated priority, unlimited modes, live status panel and retry-guard settings bridge",
   "type": "module",
   "main": "lib/index.js",

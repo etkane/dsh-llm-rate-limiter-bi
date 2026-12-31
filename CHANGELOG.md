@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.1-bi.5] - 2027-01-01
+
+### Changed
+
+- **Compact model status rows** — 「颜色说明」下方的模型行精简为紧凑单行：增加一行用途说明（「下方每行 = 一个已配置或已调用的模型」），合并名称/规则/参数至同一行，缩小行高与间距，默认隐藏副键（悬停显示，真实键始终保留在 `title` 与 `data-key` 中）。未调用模型不再单独占一整行参数说明，悬停即可查看「等待首次调用」与真实键。
+
 ## [0.7.1-bi.4] - 2026-12-31
 
 ### Documentation
