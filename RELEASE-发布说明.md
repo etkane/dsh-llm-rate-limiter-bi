@@ -2,7 +2,7 @@
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.1-bi.2`  
+> **版本 / Version**：`0.7.1-bi.3`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
 > **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
 > **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
@@ -15,6 +15,7 @@
 > **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-llm-rate-limiter-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
 > **v0.7.1-bi.1 修订 / Revision**：旧配置 `strategy: "unlimited"` + 专属模型自动按 `unlimited-with-dedicated` 生效并染色，修复 `workbuddy-global/hy4.1-flash` 等专属规则未生效问题；显式选择「不含模型专属设置」写入 `strictUnlimited: true` 才全部放行；「+ 从列表选择」模型选择器改为 `position: fixed` 置顶模态弹窗，修复点不开问题。`npm test`：**931 passed, 0 failed**。
 > **v0.7.1-bi.2 修订 / Revision**：实时状态面板全面中文化（事件、命中规则、滑动窗口速率）；模型键中的 `-paid` / `-free` 后缀在界面显示为「收费变体」/「免费变体」，不再露出英文 `paid`，鼠标悬停可查看真实键，复制与「设为专属」仍使用精确真实键。`npm test`：**936 passed, 0 failed**。
+> **v0.7.1-bi.3 修订 / Revision**：策略名称简化为「全不限制」（`unlimited` + `strictUnlimited: true`，可真正选中并持久化）与「只限专属」（`unlimited-with-dedicated`，仅专属规则生效）；实时状态徽章显示当前全局真实规则，颜色仍表示是否受限/有专属规则；事件与模型行增加来源对话标题（优先 `ctx.sessionTitle`，回退首条用户消息）。`npm test`：**941 passed, 0 failed**。
 
 ---
 
@@ -58,6 +59,7 @@
 - 全量测试：`npm test` → **817 passed, 0 failed**（策略、模型规则、RPC、重试保护、客户端 bundle、Host 集成、状态路由、配置 Schema）。
 - 安装校验：`node tools/verify-install.mjs` → **39 passed, 0 failed**。
 - v0.7.1-bi.2 回归：`npm test` → **936 passed, 0 failed**（含全中文提示、付费/免费变体中文显示、真实键复制与一键专属断言）。
+- v0.7.1-bi.3 回归：`npm test` → **941 passed, 0 failed**（含「全不限制/只限专属」可选中持久化、徽章与真实规则一致、来源对话标题）。
 
 ```bash
 # npm 安装（推荐）
@@ -101,6 +103,7 @@ This `-bi` derivative builds on **Leafyezi233/dsh-llm-rate-limiter** (`0.7.0`, M
 
 - `npm test`: **817 passed, 0 failed**; `node tools/verify-install.mjs`: **39 passed, 0 failed**.
 - v0.7.1-bi.2 regression: `npm test` **936 passed, 0 failed** (Chinese status hints, Chinese variant labels, exact real key for copy / one-click dedicated rule).
+- v0.7.1-bi.3 regression: `npm test` **941 passed, 0 failed** (selectable & persistent "全不限制" / "只限专属", badge matches effective global rule, source conversation title).
 
 ```bash
 dsh plugin add <your-profile> dsh-llm-rate-limiter-bi

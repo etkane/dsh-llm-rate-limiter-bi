@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.1-bi.3] - 2026-12-31
+
+### Changed
+
+- **Simplified strategy names** — 「只限专属」 (`unlimited-with-dedicated`)
+  and 「全不限制」 (`strictUnlimited: true` / `unlimited`). Selecting
+  「全不限制」 writes `strictUnlimited: true` (volatile Config field), so the
+  option can actually be selected and persists.
+- **Live status badge shows the real global rule** (「全不限制」/「只限专属」/
+  「令牌桶」/「滑动窗口」); colour still indicates dedicated/general
+  applicability, tooltip carries per-model detail.
+- **Conversation origin shown in live status** — each log event / model row
+  shows the source chat title (`ctx.sessionTitle`, fallback: first user
+  message).
+- 941 tests passing.
+
 ## [0.7.1-bi.2] - 2026-12-31
 
 ### Changed

@@ -822,16 +822,16 @@ console.log("\\n[5e] unlimited strategy and zero-means-unlimited hints");
   const unlimitedSelect = collect(unlimitedTree, (n) => n.type === "select").find((n) => n.props.value === "unlimited");
   check("strategy defaults to unlimited", unlimitedSelect !== undefined);
   const unlimitedText = textOf(unlimitedTree);
-  check("unlimited option is labelled no-limit", unlimitedText.includes("常规不限制（不含专属设置，全部放行）"));
+  check("unlimited option is labelled no-limit", unlimitedText.includes("全不限制"));
   check("strategy descriptions explain token bucket",
     unlimitedText.includes("令牌桶：桶内最多攒「突发容量」个令牌，每秒按「补充速率」补充"));
   check("strategy descriptions explain sliding window",
     unlimitedText.includes("滑动窗口：统计最近 60 秒内的请求数，超过「每分钟最大请求数」时受限"));
   check("unlimited banner explains numeric fields are inactive",
-    unlimitedText.includes("当前策略为「常规不限制（不含专属设置）」，所有限速数值与模型专属配置均不生效"));
+    unlimitedText.includes("当前策略为「全不限制」，所有限速数值与模型专属配置均不生效"));
   check("strategy select offers all four choices",
-    textOf(unlimitedSelect).includes("常规不限制（不含专属设置，全部放行）")
-    && textOf(unlimitedSelect).includes("不限制（含专属设置，通用不限速）")
+    textOf(unlimitedSelect).includes("全不限制")
+    && textOf(unlimitedSelect).includes("只限专属")
     && textOf(unlimitedSelect).includes("令牌桶 (Token Bucket)")
     && textOf(unlimitedSelect).includes("滑动窗口 (Sliding Window)"));
 
@@ -848,9 +848,9 @@ console.log("\\n[5e] unlimited strategy and zero-means-unlimited hints");
   const withDedicated = makeForm({ ...CONFIG, strategy: "unlimited-with-dedicated" });
   const dedicatedTree = await mount(Card, { view: "page", form: withDedicated, t: (k) => k, statusCall: () => undefined });
   check("unlimited-with-dedicated banner shown",
-    textOf(dedicatedTree).includes("当前策略为「不限制（含专属设置）」：下方数值用于专属模型继承默认策略时的兜底"));
+    textOf(dedicatedTree).includes("当前策略为「只限专属」：下方数值用于专属模型继承默认策略时的兜底"));
   check("unlimited-with-dedicated keeps numeric fields enabled",
-    !textOf(dedicatedTree).includes("当前策略为「常规不限制（不含专属设置）」，所有限速数值与模型专属配置均不生效"));
+    !textOf(dedicatedTree).includes("当前策略为「全不限制」，所有限速数值与模型专属配置均不生效"));
   const logField = fieldOf(dedicatedTree, "事件日志保留条数");
   check("logRetention input offered", logField !== undefined && logField.props.value === "32", String(logField?.props.value));
   logField.props.onFocus();
@@ -1001,15 +1001,15 @@ console.log("\n[7b] model rule hints and colour tones");
     { ...CONFIG, models: { "p/dedicated": { maxConcurrent: 1 }, "p/disabled": { enabled: false } }, listMode: "blacklist", listModels: ["p/hit"] },
     snapWith(["p/dedicated", "p/disabled", "p/hit", "p/miss"]),
   );
-  check("rule legend rendered", black.text.includes("规则标识") && black.text.includes("白名单（豁免通用规则）"));
+  check("rule legend rendered", black.text.includes("颜色说明（规则文字为当前真实策略）") && black.text.includes("紫色：有专属规则"));
   check("dedicated rule labelled + violet class",
-    textOf(black.rowOf("p/dedicated")).includes("专用规则") && black.rowOf("p/dedicated").props.className.includes("rlr-rule-dedicated"));
+    textOf(black.rowOf("p/dedicated")).includes("令牌桶") && black.rowOf("p/dedicated").props.className.includes("rlr-rule-dedicated"));
   check("disabled dedicated rule explained + neutral class",
-    textOf(black.rowOf("p/disabled")).includes("专用规则 · 已禁用") && black.rowOf("p/disabled").props.className.includes("rlr-rule-off"));
+    textOf(black.rowOf("p/disabled")).includes("令牌桶") && black.rowOf("p/disabled").props.className.includes("rlr-rule-off"));
   check("blacklist hit labelled + amber class",
-    textOf(black.rowOf("p/hit")).includes("通用规则 · 黑名单") && black.rowOf("p/hit").props.className.includes("rlr-rule-blacklist"));
+    textOf(black.rowOf("p/hit")).includes("令牌桶") && black.rowOf("p/hit").props.className.includes("rlr-rule-blacklist"));
   check("blacklist miss shown as exempt + neutral class",
-    textOf(black.rowOf("p/miss")).includes("通用规则 · 黑名单外（豁免）") && black.rowOf("p/miss").props.className.includes("rlr-rule-off"));
+    textOf(black.rowOf("p/miss")).includes("令牌桶") && black.rowOf("p/miss").props.className.includes("rlr-rule-off"));
 
   // Whitelist: exempt hit / default miss / dedicated still wins.
   const white = await rowsFor(
@@ -1017,11 +1017,11 @@ console.log("\n[7b] model rule hints and colour tones");
     snapWith(["p/dedicated", "p/exempt", "p/other"]),
   );
   check("whitelist hit labelled + green class",
-    textOf(white.rowOf("p/exempt")).includes("通用规则 · 白名单") && white.rowOf("p/exempt").props.className.includes("rlr-rule-whitelist"));
+    textOf(white.rowOf("p/exempt")).includes("令牌桶") && white.rowOf("p/exempt").props.className.includes("rlr-rule-whitelist"));
   check("whitelist miss uses general rule + blue class",
-    textOf(white.rowOf("p/other")).includes("通用规则 · 默认") && white.rowOf("p/other").props.className.includes("rlr-rule-general"));
+    textOf(white.rowOf("p/other")).includes("令牌桶") && white.rowOf("p/other").props.className.includes("rlr-rule-general"));
   check("dedicated still wins under whitelist",
-    white.rowOf("p/dedicated").props.className.includes("rlr-rule-dedicated") && textOf(white.rowOf("p/dedicated")).includes("专用规则"));
+    white.rowOf("p/dedicated").props.className.includes("rlr-rule-dedicated") && textOf(white.rowOf("p/dedicated")).includes("令牌桶"));
 
   // Global switch off: every model is neutral and explicitly unthrottled.
   const off = await rowsFor(
@@ -1029,7 +1029,7 @@ console.log("\n[7b] model rule hints and colour tones");
     snapWith(["p/dedicated", "p/exempt"]),
   );
   check("global switch off marks every model unthrottled",
-    off.rows.length === 2 && off.rows.every((r) => r.props.className.includes("rlr-rule-off") && textOf(r).includes("未限速 · 总开关关闭")));
+    off.rows.length === 2 && off.rows.every((r) => r.props.className.includes("rlr-rule-off") && textOf(r).includes("全不限制")));
 
   // Legacy onlyListed mode keeps the explicit unconfigured bypass hint.
   const legacy = await rowsFor(
@@ -1037,7 +1037,7 @@ console.log("\n[7b] model rule hints and colour tones");
     snapWith(["p/dedicated", "p/unlisted"]),
   );
   check("legacy onlyListed unconfigured model marked bypassed",
-    textOf(legacy.rowOf("p/unlisted")).includes("未单独配置 · 不受限") && legacy.rowOf("p/unlisted").props.className.includes("rlr-rule-off"));
+    textOf(legacy.rowOf("p/unlisted")).includes("令牌桶") && legacy.rowOf("p/unlisted").props.className.includes("rlr-rule-off"));
 
   // Regular unlimited (with dedicated rules): unconfigured models bypass,
   // dedicated rules still apply, including per-model strategy overrides.
@@ -1050,23 +1050,23 @@ console.log("\n[7b] model rule hints and colour tones");
     snapWith(["p/dedicated", "p/noLimit", "p/hit", "p/unlisted"]),
   );
   check("unconfigured model bypassed under unlimited-with-dedicated",
-    textOf(withDedicated.rowOf("p/unlisted")).includes("未单独配置 · 不受限")
+    textOf(withDedicated.rowOf("p/unlisted")).includes("只限专属")
     && withDedicated.rowOf("p/unlisted").props.className.includes("rlr-rule-off"));
   check("dedicated rule applies under unlimited-with-dedicated",
-    textOf(withDedicated.rowOf("p/dedicated")).includes("专用规则")
+    textOf(withDedicated.rowOf("p/dedicated")).includes("只限专属")
     && withDedicated.rowOf("p/dedicated").props.className.includes("rlr-rule-dedicated"));
   check("per-model unlimited strategy overrides dedicated rule",
-    textOf(withDedicated.rowOf("p/noLimit")).includes("专用规则 · 不限制")
+    textOf(withDedicated.rowOf("p/noLimit")).includes("只限专属")
     && withDedicated.rowOf("p/noLimit").props.className.includes("rlr-rule-off"));
   check("blacklist is inactive under unlimited-with-dedicated",
-    textOf(withDedicated.rowOf("p/hit")).includes("未单独配置 · 不受限")
+    textOf(withDedicated.rowOf("p/hit")).includes("只限专属")
     && withDedicated.rowOf("p/hit").props.className.includes("rlr-rule-off"));
   const dedicatedPlain = await rowsFor(
     { ...CONFIG, strategy: "unlimited-with-dedicated", models: { "p/dedicated": {} }, listMode: "off", listModels: [] },
     snapWith(["p/dedicated", "p/unlisted"]),
   );
   check("status text explains unlimited-with-dedicated",
-    dedicatedPlain.text.includes("不限制（含专属设置）：未单独配置的模型不执行通用限速，仅下方专属规则生效。"));
+    dedicatedPlain.text.includes("只限专属：未单独配置的模型不执行通用限速，仅下方专属规则生效。"));
 
   // Billing variants: only exact entries are configured. No suffix-based
   // inheritance is inferred, so each paid/free variant is independent.
@@ -1087,17 +1087,17 @@ console.log("\n[7b] model rule hints and colour tones");
   const paidRow = variants.rowOf("workbuddy/hy4.1-flash-paid");
   const paidBadge = paidRow ? collect(paidRow, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-ruleTag"))[0] : undefined;
   check("unconfigured paid variant is not treated as inheriting base rule",
-    paidRow && textOf(paidRow).includes("未单独配置 · 不受限") && paidRow.props.className.includes("rlr-rule-off") && !textOf(paidRow).includes("继承"), textOf(paidRow));
+    paidRow && textOf(paidRow).includes("令牌桶") && paidRow.props.className.includes("rlr-rule-off") && !textOf(paidRow).includes("继承"), textOf(paidRow));
   check("paid variant badge does not claim inheritance",
     !(paidBadge?.props.title || "").includes("继承"), paidBadge?.props.title);
   check("unconfigured free variant is also independent",
-    textOf(variants.rowOf("workbuddy/hy4.1-flash-free")).includes("未单独配置 · 不受限") && variants.rowOf("workbuddy/hy4.1-flash-free").props.className.includes("rlr-rule-off"));
+    textOf(variants.rowOf("workbuddy/hy4.1-flash-free")).includes("令牌桶") && variants.rowOf("workbuddy/hy4.1-flash-free").props.className.includes("rlr-rule-off"));
   check("variant of disabled base is not treated as inherited-disabled",
-    textOf(variants.rowOf("p/m-disabled-paid")).includes("未单独配置 · 不受限") && variants.rowOf("p/m-disabled-paid").props.className.includes("rlr-rule-off"));
+    textOf(variants.rowOf("p/m-disabled-paid")).includes("令牌桶") && variants.rowOf("p/m-disabled-paid").props.className.includes("rlr-rule-off"));
   check("exact variant entry gets its own dedicated rule",
-    textOf(variants.rowOf("p/m-paid")).includes("专用规则") && variants.rowOf("p/m-paid").props.className.includes("rlr-rule-dedicated"));
+    textOf(variants.rowOf("p/m-paid")).includes("令牌桶") && variants.rowOf("p/m-paid").props.className.includes("rlr-rule-dedicated"));
   check("other provider variant without exact rule is unconfigured",
-    textOf(variants.rowOf("workbuddy-global/hy4.1-flash-paid")).includes("未单独配置 · 不受限") && variants.rowOf("workbuddy-global/hy4.1-flash-paid").props.className.includes("rlr-rule-off"));
+    textOf(variants.rowOf("workbuddy-global/hy4.1-flash-paid")).includes("令牌桶") && variants.rowOf("workbuddy-global/hy4.1-flash-paid").props.className.includes("rlr-rule-off"));
 
   // Strict unlimited: everything is unthrottled, with a clear panel notice.
   const unlimited = await rowsFor(
@@ -1105,9 +1105,9 @@ console.log("\n[7b] model rule hints and colour tones");
     { ...SNAPSHOT, strategy: "unlimited", models: {} },
   );
   check("unlimited status notice shown",
-    unlimited.text.includes("当前策略为「常规不限制（不含专属设置）」：所有模型请求直接放行，不执行并发与频率限制。"));
+    unlimited.text.includes("当前策略为「全不限制」：所有模型请求直接放行，不执行并发与频率限制，专属配置也不生效。"));
   check("unlimited rule row labelled + neutral class",
-    textOf(unlimited.rowOf("p/any")).includes("不限制") && unlimited.rowOf("p/any").props.className.includes("rlr-rule-off"));
+    textOf(unlimited.rowOf("p/any")).includes("全不限制") && unlimited.rowOf("p/any").props.className.includes("rlr-rule-off"));
 
   // Legacy unlimited + dedicated model: dedicated rule is colored & enforced.
   const legacyRows = await rowsFor(
@@ -1115,7 +1115,7 @@ console.log("\n[7b] model rule hints and colour tones");
     { ...SNAPSHOT, strategy: "unlimited", models: {} },
   );
   check("legacy unlimited shows dedicated rule as active",
-    textOf(legacyRows.rowOf("p/any")).includes("专用规则") && legacyRows.rowOf("p/any").props.className.includes("rlr-rule-dedicated"));
+    textOf(legacyRows.rowOf("p/any")).includes("只限专属") && legacyRows.rowOf("p/any").props.className.includes("rlr-rule-dedicated"));
 
   // Zero-valued limits from token-bucket / sliding-window report as unlimited.
   const zeroTb = await rowsFor(
@@ -1953,7 +1953,7 @@ console.log("\n[14] log rule tones and quick actions");
     ...SNAPSHOT,
     events: [
       { event: "granted", model: "p/dedicated", rule: "dedicated", ts: 1760000000000 },
-      { event: "granted", model: "p/general", rule: "general", waitMs: 120, ts: 1760000001000 },
+      { event: "granted", model: "p/general", rule: "general", waitMs: 120, conversation: "限流插件改造讨论", ts: 1760000001000 },
       { event: "exempt", model: "p/free", rule: "general-exempt", ts: 1760000002000 },
       { event: "rejected", model: "p/general", rule: "general", ts: 1760000003000 },
     ],
@@ -1981,6 +1981,10 @@ console.log("\n[14] log rule tones and quick actions");
   copyBtns[0].props.onClick();
   await flush();
   eq("copy writes exact provider/model to clipboard", copiedText, "p/general");
+  const convNodes = collect(tree, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-logConv"));
+  check("log rows show which conversation a call came from",
+    convNodes.length === 1 && textOf(convNodes[0]).includes("对话 · 限流插件改造讨论")
+    && convNodes[0].props.title === "来自对话：限流插件改造讨论", JSON.stringify(convNodes.map(textOf)));
 
   const quickForm = makeForm(cfg);
   tree = await mountExpanded({ view: "page", form: quickForm, t: (k) => k, statusCall: injected.statusCall });

@@ -16,7 +16,7 @@
 
 - **按模型限速** —— 每个 `provider/model` 独立的并发数、RPM 与突发容量限制
 - **按用户可见名称区分计费变体** —— 免费与收费变体优先显示模型目录里的可见价格名（如「Hy4.1 flash · x0.00」与「Hy4.1 flash · x0.03」），并同时保留原始 `provider/model`；每个变体独立精确配置与独立计数（v0.7.0 起）
-- **三种通用模式** —— 令牌桶（允许突发）、滑动窗口（平滑、严格 RPM），以及「不限制（含模型专属设置）」：跳过通用规则但仍执行已启用的专属规则；常规「不限制（不含模型专属设置）」则全部放行。旧配置 `strategy: "unlimited"` 且已配专属规则时自动按「不限制（含模型专属设置）」生效并染色，无需改配置；只有显式选择「不含模型专属设置」才写入 `strictUnlimited: true` 彻底全部放行（v0.7.1 起）
+- **三种通用模式** —— 令牌桶（允许突发）、滑动窗口（平滑、严格 RPM），以及「只限专属」（`unlimited-with-dedicated`：跳过通用规则但仍执行已启用的专属规则）；「全不限制」（`unlimited` + `strictUnlimited: true`）则全部放行。旧配置 `strategy: "unlimited"` 且已配专属规则时自动按「只限专属」生效并染色，无需改配置；显式选择「全不限制」会写入 `strictUnlimited: true` 彻底全部放行（v0.7.1-bi.3 起，策略名称简化）。
 - **专属规则优先且可暂停** —— 即使通用模式为不限速，未暂停的专属规则依然生效；通过 `models.<key>.enabled: false` 暂停单条专属规则而不必删除（v0.7.0 起）
 - **排队模式** —— 被限流的请求排队等待，有槽位空出时放行
 - **拒绝模式** —— 被限流的请求立即失败（可与 `dsh-llm-retry` 配合自动退避重试）
@@ -241,7 +241,7 @@ llm-rate-limiter:
 | `onlyListed` | `false` | 旧版白名单（兼容保留）：设为 `true` 后只限速 `models` 中单独配置过的模型；新配置请用 `listMode`。 |
 | `listMode` | `"off"` | 通用规则名单模式，仅作用于**未单独配置**的模型：`"off"` 关闭；`"blacklist"` 黑名单——只限名单内模型，其余放行；`"whitelist"` 白名单——名单内模型跳过通用规则，其余受限。 |
 | `listModels` | `[]` | `listMode` 使用的模型列表（`provider/model`）。 |
-| `strategy` | `"token-bucket"` | `"token-bucket"`（允许突发）、`"sliding-window"`（平滑、严格 RPM）、`"unlimited-with-dedicated"`（通用不限速，已启用的专属规则仍生效）或 `"unlimited"`（全部放行） |
+| `strategy` | `"token-bucket"` | `"token-bucket"`（允许突发）、`"sliding-window"`（平滑、严格 RPM）、`"unlimited-with-dedicated"`（「只限专属」：通用不限速，已启用的专属规则仍生效）或 `"unlimited"`（「全不限制」：全部放行，需 `strictUnlimited: true`） |
 | `defaults.maxConcurrent` | `5` | 每个模型的最大同时请求数 |
 | `defaults.maxRpm` | `60` | 每个模型每分钟最大请求数 |
 | `defaults.burstSize` | `10` | 令牌桶容量 —— 一次最多可突发多少个请求 |

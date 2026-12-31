@@ -180,7 +180,9 @@ check("volatileForm(Config) is defined (an undefined form drops the entry)", for
 if (form !== undefined) {
   const keys = Object.keys(form.dict ?? {});
   eq("every declared field appears in the form", keys.slice().sort().join(","),
-    ["defaults", "enabled", "listMode", "listModels", "logRetention", "maxQueueWaitMs", "models", "onThrottled", "onlyListed", "sidebarPanel", "strategy"].join(","));
+    ["defaults", "enabled", "listMode", "listModels", "logRetention", "maxQueueWaitMs", "models", "onThrottled", "onlyListed", "sidebarPanel", "strategy", "strictUnlimited"].join(","));
+  check("strictUnlimited is volatile so 全不限制 can be selected and saved",
+    helpers.isVolatilePath(Config, ["strictUnlimited"]) === true);
 }
 
 /* ══ 4. nested paths under the whole-block volatile dict ════════════ */

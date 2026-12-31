@@ -27,7 +27,7 @@ function eq(label, actual, expected) {
 }
 
 /* ── a Cordis-shaped context that records registrations ─────────────── */
-function makeContext({ withSettings = true, withConnection = true, config, configEditor = null } = {}) {
+function makeContext({ withSettings = true, withConnection = true, config, configEditor = null, sessions, sessionTitle } = {}) {
   const waterfallListeners = [];
   const effects = [];
   const channels = new Map();
@@ -61,6 +61,8 @@ function makeContext({ withSettings = true, withConnection = true, config, confi
     // Config is the configuration source). The plugin names its own fiber.
     fiber: {},
     settings: withSettings ? { configure: () => () => {} } : undefined,
+    sessions,
+    sessionTitle,
     // The plugin calls ctx.inject(deps, cb): run cb when every dep is present.
     inject: (deps, cb) => {
       const available = deps.every((d) =>
@@ -760,6 +762,23 @@ console.log("\n[17] strictUnlimited:true bypasses dedicated rules");
     const out = await u.run({ provider: "p", model: "dedicated" });
     check("strict unlimited passes dedicated model", !rejected(out));
   }
+}
+
+/* ── 18. live events carry the source conversation title ── */
+console.log("\n[18] conversation title recorded on events");
+{
+  const session = { id: "sess-1" };
+  const u = boot({
+    sessions: { get: (id) => id === "sess-1" ? session : undefined },
+    sessionTitle: { get: (s) => s === session ? { title: "限流插件实测对话" } : undefined },
+  });
+  await u.run({ provider: "p", model: "m1", sessionId: "sess-1", messages: [{ role: "user", content: "ignored when title exists" }] });
+  await u.run({ provider: "p", model: "m2", messages: [{ role: "user", content: "无标题时回退首条用户消息" }] });
+  const snap = await u.channels.get(CHANNEL)("snapshot", {});
+  const evs = snap.value.events;
+  check("session title projection used when available", evs.some((e) => e.conversation === "限流插件实测对话"));
+  check("first user message used as fallback", evs.some((e) => e.conversation === "无标题时回退首条用户消息"));
+  check("all events stay JSON-safe", evs.every((e) => typeof e.conversation === "string" || e.conversation === undefined));
 }
 
 /* ── shutdown: run every effect disposer so no strategy timer keeps Node alive ── */
