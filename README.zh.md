@@ -1,12 +1,18 @@
-# dsh-llm-rate-limiter
+# dsh-llm-rate-limiter-bi
 
-[![npm](https://img.shields.io/npm/v/@leaf233/dsh-llm-rate-limiter.svg)](https://www.npmjs.com/package/@leaf233/dsh-llm-rate-limiter)
+[![npm](https://img.shields.io/npm/v/dsh-llm-rate-limiter-bi.svg)](https://www.npmjs.com/package/dsh-llm-rate-limiter-bi)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-936%20passing-brightgreen.svg)](test-config-schema.mjs)
+[![Tests](https://img.shields.io/badge/tests-941%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 [English](README.md) | 中文
+
+> **【原插件引用声明 / Upstream attribution】**：本插件是 **BiCang** 基于
+> **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
+> （基线版本 `0.7.0`，npm 包名 `@leaf233/dsh-llm-rate-limiter`，MIT 许可；
+> Copyright (c) 2025 **Leafyezi233**，原作者保留原程序的全部版权）制作的衍生版。
+> 完整衍生关系与版权声明见 [NOTICE](NOTICE) 与 [RELEASE-发布说明.md](RELEASE-发布说明.md)。
 
 [DeepSeek Harness](https://github.com/deepseek-ai/dsh) 的**按模型 LLM 调用限速插件**，支持排队/拒绝两种节流策略，并带交互式图形配置界面。
 
@@ -138,9 +144,9 @@ llm-retry-guard:
 ### 方式 1：npm（推荐）
 
 ```bash
-dsh plugin add <your-profile> @leaf233/dsh-llm-rate-limiter
+dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
 # 或在该 profile 目录内：
-pnpm add @leaf233/dsh-llm-rate-limiter
+pnpm add dsh-llm-rate-limiter-bi
 ```
 
 ### 方式 2：本地路径（开发）
@@ -159,7 +165,7 @@ dsh plugin add ./path/to/dsh-llm-rate-limiter   # 默认 profile
 ### 方式 3：从 GitHub 安装
 
 ```bash
-dsh plugin add <your-profile> github:Leafyezi233/dsh-llm-rate-limiter
+dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
 ```
 
 > ⚠️ **重要**：从 Git 安装的插件在首次安装时会被 pnpm 的 `allowBuilds` 限制拦下。
@@ -169,7 +175,7 @@ dsh plugin add <your-profile> github:Leafyezi233/dsh-llm-rate-limiter
 > ```yaml
 > pnpm:
 >   allowBuilds:
->     - '@leaf233/dsh-llm-rate-limiter'
+>     - 'dsh-llm-rate-limiter-bi'
 > ```
 >
 > 然后重新执行安装命令。

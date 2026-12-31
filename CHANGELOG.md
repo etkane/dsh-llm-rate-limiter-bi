@@ -1,8 +1,27 @@
 # Changelog
 
+> **Upstream attribution / 原插件引用声明**：This derivative project is based on
+> [Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)
+> (baseline `0.7.0`, npm `@leaf233/dsh-llm-rate-limiter`, MIT License;
+> Copyright (c) 2025 Leafyezi233, who retains all copyright in the original program).
+> See [NOTICE](NOTICE).
+>
+> 本衍生项目基于 [Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)
+>（基线版本 `0.7.0`，npm `@leaf233/dsh-llm-rate-limiter`，MIT 许可；
+> Copyright (c) 2025 Leafyezi233，原作者保留原程序的全部版权），详见 [NOTICE](NOTICE)。
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
+
+## [0.7.1-bi.4] - 2026-12-31
+
+### Documentation
+
+- Added explicit upstream attribution (project, baseline `0.7.0`, npm package,
+  MIT License, Copyright (c) 2025 Leafyezi233, NOTICE link) to README.md,
+  README.zh.md, CHANGELOG.md, LICENSE and RELEASE-发布说明.md.
+- Updated README badges and install commands to `dsh-llm-rate-limiter-bi`.
 
 ## [0.7.1-bi.3] - 2026-12-31
 

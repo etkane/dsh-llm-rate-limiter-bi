@@ -2,20 +2,23 @@
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.1-bi.3`  
+> **版本 / Version**：`0.7.1-bi.4`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
 > **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
 > **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
 > **npm 包 / Package**：`dsh-llm-rate-limiter-bi`
 
 > **【来源】程序 / Upstream attribution**：本项目衍生自 **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
-> （基线版本 `0.7.0`，npm 包名 `@leaf233/dsh-llm-rate-limiter`，MIT 许可；原作者 **Leafyezi233** 保留全部原版权）。
+> （基线版本 `0.7.0`，npm 包名 `@leaf233/dsh-llm-rate-limiter`，MIT 许可；
+> Copyright (c) 2025 **Leafyezi233**，原作者保留原程序的全部版权；
+> 详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)）。
 > 项目名加后缀 `-bi` 以示区别，衍生关系详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
 
 > **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-llm-rate-limiter-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
 > **v0.7.1-bi.1 修订 / Revision**：旧配置 `strategy: "unlimited"` + 专属模型自动按 `unlimited-with-dedicated` 生效并染色，修复 `workbuddy-global/hy4.1-flash` 等专属规则未生效问题；显式选择「不含模型专属设置」写入 `strictUnlimited: true` 才全部放行；「+ 从列表选择」模型选择器改为 `position: fixed` 置顶模态弹窗，修复点不开问题。`npm test`：**931 passed, 0 failed**。
 > **v0.7.1-bi.2 修订 / Revision**：实时状态面板全面中文化（事件、命中规则、滑动窗口速率）；模型键中的 `-paid` / `-free` 后缀在界面显示为「收费变体」/「免费变体」，不再露出英文 `paid`，鼠标悬停可查看真实键，复制与「设为专属」仍使用精确真实键。`npm test`：**936 passed, 0 failed**。
 > **v0.7.1-bi.3 修订 / Revision**：策略名称简化为「全不限制」（`unlimited` + `strictUnlimited: true`，可真正选中并持久化）与「只限专属」（`unlimited-with-dedicated`，仅专属规则生效）；实时状态徽章显示当前全局真实规则，颜色仍表示是否受限/有专属规则；事件与模型行增加来源对话标题（优先 `ctx.sessionTitle`，回退首条用户消息）。`npm test`：**941 passed, 0 failed**。
+> **v0.7.1-bi.4 修订 / Revision**：在 README（中/英文）、CHANGELOG、LICENSE 与发布说明中补齐原插件引用声明（原项目、基线版本、原作者版权、MIT 许可与 NOTICE 链接），并把 README 徽章/安装命令更正为 `dsh-llm-rate-limiter-bi`。`npm test`：**941 passed, 0 failed**。
 
 ---
 

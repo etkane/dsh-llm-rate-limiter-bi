@@ -1,12 +1,18 @@
-# dsh-llm-rate-limiter
+# dsh-llm-rate-limiter-bi
 
-[![npm](https://img.shields.io/npm/v/@leaf233/dsh-llm-rate-limiter.svg)](https://www.npmjs.com/package/@leaf233/dsh-llm-rate-limiter)
+[![npm](https://img.shields.io/npm/v/dsh-llm-rate-limiter-bi.svg)](https://www.npmjs.com/package/dsh-llm-rate-limiter-bi)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-936%20passing-brightgreen.svg)](test-config-schema.mjs)
+[![Tests](https://img.shields.io/badge/tests-941%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 English | [中文](README.zh.md)
+
+> **Upstream attribution / 原插件引用声明**：This is a derivative fork by **BiCang** of
+> **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
+> (baseline `0.7.0`, npm package `@leaf233/dsh-llm-rate-limiter`, MIT License;
+> Copyright (c) 2025 **Leafyezi233**, who retains all copyright in the original program).
+> See [NOTICE](NOTICE) and [RELEASE-发布说明.md](RELEASE-发布说明.md) for the full attribution.
 
 Per-model LLM call rate limiter for [DeepSeek Harness](https://github.com/deepseek-ai/dsh) with queue/reject support and interactive GUI configuration.
 
@@ -139,9 +145,9 @@ llm-retry-guard:
 ### Option 1: npm (recommended)
 
 ```bash
-dsh plugin add <your-profile> @leaf233/dsh-llm-rate-limiter
+dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
 # or, inside the profile directory:
-pnpm add @leaf233/dsh-llm-rate-limiter
+pnpm add dsh-llm-rate-limiter-bi
 ```
 
 ### Option 2: local path (development)
@@ -160,7 +166,7 @@ dsh plugin add ./path/to/dsh-llm-rate-limiter   # default profile
 ### Option 3: from GitHub
 
 ```bash
-dsh plugin add <your-profile> github:Leafyezi233/dsh-llm-rate-limiter
+dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
 ```
 
 > ⚠️ **Important**: Git-hosted plugins are blocked by pnpm's `allowBuilds` restriction on first install. If the install fails, check the error message for the exact key pnpm suggests, then add it to your profile's `pnpm-workspace.yaml`:
@@ -168,7 +174,7 @@ dsh plugin add <your-profile> github:Leafyezi233/dsh-llm-rate-limiter
 > ```yaml
 > pnpm:
 >   allowBuilds:
->     - '@leaf233/dsh-llm-rate-limiter'
+>     - 'dsh-llm-rate-limiter-bi'
 > ```
 >
 > Then re-run the install command.
