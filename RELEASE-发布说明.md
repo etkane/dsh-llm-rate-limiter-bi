@@ -2,7 +2,7 @@
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.0-bi.1`  
+> **版本 / Version**：`0.7.0-bi.2`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
 > **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
 > **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
@@ -11,6 +11,8 @@
 > **【来源】程序 / Upstream attribution**：本项目衍生自 **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
 > （基线版本 `0.7.0`，npm 包名 `@leaf233/dsh-llm-rate-limiter`，MIT 许可；原作者 **Leafyezi233** 保留全部原版权）。
 > 项目名加后缀 `-bi` 以示区别，衍生关系详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
+
+> **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-llm-rate-limiter-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
 
 ---
 

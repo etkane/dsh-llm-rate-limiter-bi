@@ -7,7 +7,7 @@
 |---|---|
 | 成品目录 | `D:\work\dsh-llm-rate-limiter-bi` |
 | GitHub | `https://github.com/etkane/dsh-llm-rate-limiter-bi` |
-| npm | `dsh-llm-rate-limiter-bi@0.7.0-bi.1` |
+| npm | `dsh-llm-rate-limiter-bi@0.7.0-bi.2` |
 | DSH 插件市场 | `awesome-dsh-plugin/awesome-dsh-plugin` → `data/plugins/etkane__dsh-llm-rate-limiter-bi.yml` |
 
 ## 1. 发布前校验
@@ -25,7 +25,7 @@ npm test
 gh repo create etkane/dsh-llm-rate-limiter-bi --public --source=. --remote=origin --push
 ```
 
-打标签 `v0.7.0-bi.1` 并创建 Release（说明正文取 `RELEASE-发布说明.md`）。
+打标签 `v0.7.0-bi.2` 并创建 Release（说明正文取 `RELEASE-发布说明.md`）。
 
 ## 3. npm
 

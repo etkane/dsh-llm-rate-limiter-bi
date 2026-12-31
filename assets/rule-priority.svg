@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="360" viewBox="0 0 880 360" font-family="Segoe UI, Microsoft YaHei, sans-serif">
   <rect width="880" height="360" fill="#f7f8fc"/>
-  <text x="24" y="34" font-size="18" font-weight="600" fill="#1f2937">规则优先级 / Rule Priority (v0.7.0-bi.1)</text>
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#1f2937">规则优先级 / Rule Priority (v0.7.0-bi.2)</text>
   <rect x="24" y="56" width="210" height="64" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
   <text x="42" y="82" font-size="14" font-weight="600" fill="#5b21b6">1. 专属规则 / Dedicated</text>
   <text x="42" y="105" font-size="12" fill="#5b21b6">models.&lt;provider/model&gt;</text>
