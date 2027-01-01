@@ -2,7 +2,7 @@
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.1-bi.5`  
+> **版本 / Version**：`0.7.1-bi.6`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
 > **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
 > **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
@@ -20,6 +20,7 @@
 > **v0.7.1-bi.3 修订 / Revision**：策略名称简化为「全不限制」（`unlimited` + `strictUnlimited: true`，可真正选中并持久化）与「只限专属」（`unlimited-with-dedicated`，仅专属规则生效）；实时状态徽章显示当前全局真实规则，颜色仍表示是否受限/有专属规则；事件与模型行增加来源对话标题（优先 `ctx.sessionTitle`，回退首条用户消息）。`npm test`：**941 passed, 0 failed**。
 > **v0.7.1-bi.4 修订 / Revision**：在 README（中/英文）、CHANGELOG、LICENSE 与发布说明中补齐原插件引用声明（原项目、基线版本、原作者版权、MIT 许可与 NOTICE 链接），并把 README 徽章/安装命令更正为 `dsh-llm-rate-limiter-bi`。`npm test`：**941 passed, 0 failed**。
 > **v0.7.1-bi.5 修订 / Revision**：「颜色说明」下方的模型行精简为紧凑单行，增加用途说明，缩小行高与间距，隐藏副键（悬停显示，真实键仍在 title/data-key）；未调用模型不再单独占一整行参数说明。`npm test`：**943 passed, 0 failed**。
+> **v0.7.1-bi.6 修订 / Revision**：修复 DSH 0.4.1 升级后「连接中断，重试中… / 读取失败：transport failure for /llm-rate-limiter/retry-guard: HTTP 405」。插件读取器注入 `["connection", "webServer"]` 以复用 `rpc.handle` 的 `auth:"required"` 通道，无旧版 `connection.requestRejection` 时改用 `connection.admit` 兜底鉴权；在真实 `dsh-client-connection@0.4.1-alpha.1` 拓扑下验证通道挂载成功。`npm test`：**946 passed, 0 failed**。
 
 ---
 
@@ -65,6 +66,7 @@
 - v0.7.1-bi.2 回归：`npm test` → **936 passed, 0 failed**（含全中文提示、付费/免费变体中文显示、真实键复制与一键专属断言）。
 - v0.7.1-bi.3 回归：`npm test` → **941 passed, 0 failed**（含「全不限制/只限专属」可选中持久化、徽章与真实规则一致、来源对话标题）。
 - v0.7.1-bi.5 回归：`npm test` → **943 passed, 0 failed**（含紧凑单行模型行、用途说明、悬停真实键与未调用态精简断言）。
+- v0.7.1-bi.6 回归：`npm test` → **946 passed, 0 failed**（含真实 `dsh-client-connection@0.4.1-alpha.1` 拓扑下 `/llm-rate-limiter` 通道挂载、webServer 鉴权委派与 `admit` 兜底围栏断言）。
 
 ```bash
 # npm 安装（推荐）
@@ -110,6 +112,7 @@ This `-bi` derivative builds on **Leafyezi233/dsh-llm-rate-limiter** (`0.7.0`, M
 - v0.7.1-bi.2 regression: `npm test` **936 passed, 0 failed** (Chinese status hints, Chinese variant labels, exact real key for copy / one-click dedicated rule).
 - v0.7.1-bi.3 regression: `npm test` **941 passed, 0 failed** (selectable & persistent "全不限制" / "只限专属", badge matches effective global rule, source conversation title).
 - v0.7.1-bi.5 regression: `npm test` **943 passed, 0 failed** (compact single-line model rows, purpose hint, hover real key, compact idle state).
+- v0.7.1-bi.6 regression: `npm test` **946 passed, 0 failed** (real `dsh-client-connection@0.4.1-alpha.1` topology: `/llm-rate-limiter` channel mounted, webServer auth delegation and `admit` fallback fence).
 
 ```bash
 dsh plugin add <your-profile> dsh-llm-rate-limiter-bi

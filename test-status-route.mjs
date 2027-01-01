@@ -331,8 +331,28 @@ console.log("\n[3] plugin fallback (simulated 0.1.5 regression)");
   apply(badFence.ctx);
   eq("an unusable fence mounts nothing", badFence.routes.size, 0);
   check("an unusable fence is reported",
-    badFence.logs.some(([level, a]) => level === "warn" && String(a[0]).includes("requestRejection")),
+    badFence.logs.some(([level, a]) => level === "warn" && (
+      String(a[0]).includes("requestRejection") || String(a[0]).includes("connection admission API")
+    )),
     JSON.stringify(badFence.logs));
+
+  // 3f. DSH 0.4.1+: requestRejection is gone, replaced by admit(request)
+  const modern = makeCtx({ rpcThrows: true });
+  modern.ctx.get = ((original) => (service) => {
+    const value = original(service);
+    if (service === "connection") return {
+      rpc: value.rpc,
+      admit: (req) => (req?.headers?.["x-deny"] ? { rejection: 403 } : { peer: { kind: "owner" } }),
+    };
+    return value;
+  })(modern.ctx.get);
+  apply(modern.ctx);
+  check("0.4.1 admit() fence still mounts the fallback route", modern.routes.has(CHANNEL));
+  const modernRoute = modern.routes.get(CHANNEL);
+  const allowed = await send(modernRoute, { body: envelope("snapshot") });
+  eq("0.4.1 admit() allow -> 200", allowed.status, 200);
+  const denied = await send(modernRoute, { body: envelope("snapshot"), headers: { "x-deny": "1" } });
+  eq("0.4.1 admit() rejection -> 403", denied.status, 403);
 }
 
 /* ══ 4. real DSH 0.1.5 package (auto-skips when absent) ═══════════════ */
@@ -369,7 +389,12 @@ console.log("\n[4] real @deepseek-ai/dsh-client-connection (optional)");
   }
 
   const connUrl = resolveReal("@deepseek-ai/dsh-client-connection");
-  const cordisUrl = resolveReal("@deepseek-ai/cordis");
+  // Always pair the connection service with the Cordis instance it imports,
+  // not a different Cordis copy from a local dev workspace.
+  const pairedCordis = connUrl === undefined ? undefined : (() => {
+    try { return createRequire(connUrl).resolve("@deepseek-ai/cordis"); } catch { return undefined; }
+  })();
+  const cordisUrl = pairedCordis ?? resolveReal("@deepseek-ai/cordis");
   if (connUrl === undefined || cordisUrl === undefined) {
     console.log("  \u25cb skipped — @deepseek-ai/dsh-client-connection is not resolvable from here");
   }
@@ -393,6 +418,8 @@ console.log("\n[4] real @deepseek-ai/dsh-client-connection (optional)");
     const routes = [];
     const root = new Context();
     root.provide("credentials", {});
+    // 0.4.1's HostConnectionService reads the auth service in its constructor.
+    root.provide("connection:authentication", {});
     root.plugin((ctx) => {
       ctx.provide("webServer", { register(route) { routes.push(route); return () => {}; } });
     });
@@ -405,46 +432,56 @@ console.log("\n[4] real @deepseek-ai/dsh-client-connection (optional)");
     await new Promise((r) => setTimeout(r, 120));
 
     // The real service is present. Probe rpc.handle from a SIBLING plugin fiber
-    // that injects only `connection` — exactly the shape the rate-limiter uses.
-    // (Reading it from the root would resolve webServer through the service
-    // container and mask the bug: the inject guard only applies inside a fiber
-    // that declares its dependencies.)
+    // injecting the same dependencies as the rate-limiter: 0.1.x only injected
+    // `connection` and hit the webServer inject bug; 0.4.1+ requires
+    // `["connection", "webServer"]` on the reader's fiber and succeeds.
+    const modernHost = Number(version.split(".")[0]) >= 1 || /^0\.4\./.test(version)
+      || /^0\.[5-9]\./.test(version);
     let rpcHandleError;
-    root.plugin({ inject: ["connection"], apply(ctx) {
+    await root.plugin({ inject: modernHost ? ["connection", "webServer"] : ["connection"], apply(ctx) {
       try { ctx.get("connection").rpc.handle("/probe-direct", () => ({})); }
       catch (err) { rpcHandleError = err; }
     } });
-    await new Promise((r) => setTimeout(r, 120));
-    check(`real ${version}: connection.rpc.handle still throws the 0.1.5 error (bug present)`,
-      rpcHandleError !== undefined && /webServer/.test(rpcHandleError.message),
-      rpcHandleError === undefined ? "rpc.handle succeeded — DSH fixed it upstream" : rpcHandleError.message);
+    if (modernHost) {
+      check(`real ${version}: connection.rpc.handle succeeds with webServer on the reader fiber`,
+        rpcHandleError === undefined && routes.some((r) => r.path === "/probe-direct"),
+        rpcHandleError?.message ?? JSON.stringify(routes.map((r) => r.path)));
+    } else {
+      check(`real ${version}: connection.rpc.handle still throws the 0.1.5 error (bug present)`,
+        rpcHandleError !== undefined && /webServer/.test(rpcHandleError.message),
+        rpcHandleError === undefined ? "rpc.handle succeeded — DSH fixed it upstream" : rpcHandleError.message);
+    }
 
     // Now the plugin, on its own fiber.
-    const pluginFiber = root.plugin({ inject: [], apply(ctx) { apply(ctx); } });
-    await new Promise((r) => setTimeout(r, 200));
+    const pluginFiber = await root.plugin({ inject: [], apply(ctx) { apply(ctx); } });
 
     const mounted = routes.find((r) => r.path === CHANNEL);
-    check("plugin mounted the channel route against the real 0.1.5 service", mounted !== undefined,
+    check(`plugin mounted the channel route against the real ${version} service`, mounted !== undefined,
       JSON.stringify(routes.map((r) => r.path)));
     if (mounted !== undefined) {
       eq("real mount is a prefix route", mounted.kind, "prefix");
-      // The fence is the real Host/Origin + BrowserAuth pair, so it must be
-      // exercised with a request that looks like a real browser call to a
-      // loopback deployment:
-      //   - no Host header  -> 403 (the Host fence cannot verify the authority)
-      //   - loopback Host   -> 401 (Host is ours, but there is no signed cookie)
-      // Proving both keeps the claim honest: we reused the framework's policy
-      // rather than publishing an open endpoint.
-      const noHost = await send(mounted, { body: envelope("snapshot") });
-      eq("real fence refuses a request with no Host header (403)", noHost.status, 403);
-      eq("real fence 403 body", noHost.body, "forbidden");
+      if (modernHost) {
+        // 0.4.1's rpc.handle registers with the framework's own auth:"required"
+        // seam (resolved by webServer through connection.admit), so the route
+        // itself must not carry an ad-hoc reject function.
+        eq("real 0.4.1 mount delegates authentication to webServer", mounted.auth, "required");
+      } else {
+        // The fence is the real Host/Origin + BrowserAuth pair, so it must be
+        // exercised with a request that looks like a real browser call to a
+        // loopback deployment:
+        //   - no Host header  -> 403 (the Host fence cannot verify the authority)
+        //   - loopback Host   -> 401 (Host is ours, but there is no signed cookie)
+        const noHost = await send(mounted, { body: envelope("snapshot") });
+        eq("real fence refuses a request with no Host header (403)", noHost.status, 403);
+        eq("real fence 403 body", noHost.body, "forbidden");
 
-      const unauthorized = await send(mounted, {
-        headers: { host: "127.0.0.1:3080" },
-        body: envelope("snapshot"),
-      });
-      eq("real fence answers 401 for a loopback Host without a cookie", unauthorized.status, 401);
-      eq("real fence 401 body", unauthorized.body, "unauthorized");
+        const unauthorized = await send(mounted, {
+          headers: { host: "127.0.0.1:3080" },
+          body: envelope("snapshot"),
+        });
+        eq("real fence answers 401 for a loopback Host without a cookie", unauthorized.status, 401);
+        eq("real fence 401 body", unauthorized.body, "unauthorized");
+      }
     }
     await pluginFiber?.dispose?.();
     await new Promise((r) => setTimeout(r, 60));

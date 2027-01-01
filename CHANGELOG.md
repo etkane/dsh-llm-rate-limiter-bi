@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.7.1-bi.6] - 2027-01-01
+
+### Fixed
+
+- **DSH 0.4.1 兼容（HTTP 405 / `transport failure` 修复）** — DSH 0.4.1 起由 `webServer` 统一鉴权并移除 `connection.requestRejection`；插件读取器现在同时注入 `["connection", "webServer"]`，`rpc.handle` 自动注册带 `auth: "required"` 的 `/llm-rate-limiter` 通道；无 `requestRejection` 时改用 `connection.admit(request).rejection` 补齐旧式 fallback 围栏。真实 `dsh-client-connection@0.4.1-alpha.1` 拓扑下已验证通道成功挂载。`npm test`：**946 passed, 0 failed**。
+
 ## [0.7.1-bi.5] - 2027-01-01
 
 ### Changed

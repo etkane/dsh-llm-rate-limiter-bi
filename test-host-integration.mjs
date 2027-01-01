@@ -68,6 +68,7 @@ function makeContext({ withSettings = true, withConnection = true, config, confi
       const available = deps.every((d) =>
         (d === "settings" && withSettings)
         || (d === "connection" && withConnection)
+        || d === "webServer"
         || (d === "configEditor" && configEditor !== null));
       if (!available) return;
       services.set("__injected", true);
@@ -84,6 +85,7 @@ function makeContext({ withSettings = true, withConnection = true, config, confi
           return () => channels.delete(channel); // the fiber disposer
         } } };
       }
+      if (service === "webServer") return { register: () => () => {} };
       return undefined;
     },
     on: (event, listener) => {
