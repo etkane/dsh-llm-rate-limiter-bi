@@ -38,7 +38,7 @@ function eq(label, actual, expected) {
 /* ── node:http doubles ──────────────────────────────────────────────── */
 
 /** A minimal IncomingMessage: async-iterable body + headers/method/url. */
-function makeReq({ method = "POST", url = "/llm-rate-limiter/snapshot", headers = {}, body = "" } = {}) {
+function makeReq({ method = "POST", url = "/speed-limit-general-settings/snapshot", headers = {}, body = "" } = {}) {
   const chunks = body === "" ? [] : [Buffer.from(body)];
   return {
     method,
@@ -91,17 +91,17 @@ const allow = () => undefined;
 /* ══ 1. endpointFromPath grammar (mirrors the framework) ══════════════ */
 console.log("\n[1] endpointFromPath");
 {
-  eq("simple endpoint", endpointFromPath(CHANNEL, "/llm-rate-limiter/snapshot"), "snapshot");
-  eq("nested endpoint", endpointFromPath(CHANNEL, "/llm-rate-limiter/a/b"), "a/b");
-  eq("channel root is not an endpoint", endpointFromPath(CHANNEL, "/llm-rate-limiter"), undefined);
-  eq("channel root with slash", endpointFromPath(CHANNEL, "/llm-rate-limiter/"), undefined);
+  eq("simple endpoint", endpointFromPath(CHANNEL, "/speed-limit-general-settings/snapshot"), "snapshot");
+  eq("nested endpoint", endpointFromPath(CHANNEL, "/speed-limit-general-settings/a/b"), "a/b");
+  eq("channel root is not an endpoint", endpointFromPath(CHANNEL, "/speed-limit-general-settings"), undefined);
+  eq("channel root with slash", endpointFromPath(CHANNEL, "/speed-limit-general-settings/"), undefined);
   eq("other channel", endpointFromPath(CHANNEL, "/other/snapshot"), undefined);
-  eq("prefix but not a member", endpointFromPath(CHANNEL, "/llm-rate-limiterx/snapshot"), undefined);
-  eq("dot segment rejected", endpointFromPath(CHANNEL, "/llm-rate-limiter/../x"), undefined);
-  eq("empty segment rejected", endpointFromPath(CHANNEL, "/llm-rate-limiter/a//b"), undefined);
-  eq("space rejected", endpointFromPath(CHANNEL, "/llm-rate-limiter/a b"), undefined);
-  eq("query string not part of the pathname", endpointFromPath(CHANNEL, "/llm-rate-limiter/snapshot"), "snapshot");
-  check("underscore/dollar/dot/hyphen accepted", endpointFromPath(CHANNEL, "/llm-rate-limiter/a_b$c.d-e") === "a_b$c.d-e");
+  eq("prefix but not a member", endpointFromPath(CHANNEL, "/speed-limit-general-settingsx/snapshot"), undefined);
+  eq("dot segment rejected", endpointFromPath(CHANNEL, "/speed-limit-general-settings/../x"), undefined);
+  eq("empty segment rejected", endpointFromPath(CHANNEL, "/speed-limit-general-settings/a//b"), undefined);
+  eq("space rejected", endpointFromPath(CHANNEL, "/speed-limit-general-settings/a b"), undefined);
+  eq("query string not part of the pathname", endpointFromPath(CHANNEL, "/speed-limit-general-settings/snapshot"), "snapshot");
+  check("underscore/dollar/dot/hyphen accepted", endpointFromPath(CHANNEL, "/speed-limit-general-settings/a_b$c.d-e") === "a_b$c.d-e");
 }
 
 /* ══ 2. createChannelRoute request-shape decisions ════════════════════ */
@@ -130,15 +130,15 @@ console.log("\n[2] createChannelRoute shapes");
     handler: createStatusChannel({ buildSnapshot: () => ({}), resetTotals: () => { resetCalled += 1; } }),
     reject: allow,
   });
-  const reset = await send(resetRoute, { url: "/llm-rate-limiter/reset", body: envelope("reset") });
+  const reset = await send(resetRoute, { url: "/speed-limit-general-settings/reset", body: envelope("reset") });
   eq("POST reset -> 200", reset.status, 200);
   eq("reset invoked the callback", resetCalled, 1);
 
   // unknown endpoint -> 200 + failure envelope (endpoint-owned failure, not HTTP)
-  const unknown = await send(route, { url: "/llm-rate-limiter/nope", body: envelope("nope") });
+  const unknown = await send(route, { url: "/speed-limit-general-settings/nope", body: envelope("nope") });
   eq("unknown endpoint -> 200", unknown.status, 200);
   eq("unknown endpoint ok=false", unknown.parsed.result.ok, false);
-  eq("unknown endpoint code", unknown.parsed.result.error.code, "llm-rate-limiter/unknown-endpoint");
+  eq("unknown endpoint code", unknown.parsed.result.error.code, "speed-limit-general-settings/unknown-endpoint");
 
   // non-POST -> 404 (framework behaviour)
   const get = await send(route, { method: "GET", body: envelope("snapshot") });
@@ -150,7 +150,7 @@ console.log("\n[2] createChannelRoute shapes");
   eq("URL outside the channel -> 404", wrongChannel.status, 404);
 
   // channel root (no endpoint) -> 404
-  const root = await send(route, { url: "/llm-rate-limiter", body: envelope("snapshot") });
+  const root = await send(route, { url: "/speed-limit-general-settings", body: envelope("snapshot") });
   eq("channel root -> 404", root.status, 404);
 
   // non-JSON content type -> 415
@@ -300,7 +300,7 @@ console.log("\n[3] plugin fallback (simulated 0.1.5 regression)");
   eq("fallback route serves snapshot -> 200", roundTrip.status, 200);
   eq("fallback snapshot ok", roundTrip.parsed.result.ok, true);
   check("fallback snapshot carries totals", "totals" in roundTrip.parsed.result.value);
-  const resetTrip = await send(mounted, { url: "/llm-rate-limiter/reset", body: envelope("reset") });
+  const resetTrip = await send(mounted, { url: "/speed-limit-general-settings/reset", body: envelope("reset") });
   eq("fallback route serves reset -> 200", resetTrip.status, 200);
   eq("fallback reset ok", resetTrip.parsed.result.ok, true);
 

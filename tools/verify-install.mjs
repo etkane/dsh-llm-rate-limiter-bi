@@ -16,7 +16,7 @@ import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const PROFILE = join(homedir(), ".dsh", "profiles", "web");
-const SCOPED = "dsh-llm-rate-limiter-bi";
+const SCOPED = "dsh-speedlimitgeneralsettings-bi";
 const WORKSPACE = realpathSync(join(dirname(fileURLToPath(import.meta.url)), ".."));
 
 let passed = 0;
@@ -75,7 +75,7 @@ catch (err) { check("client bundle resolves", false, err.code + ": " + String(er
 console.log("\n[metadata] what the framework reads");
 const pkg = JSON.parse(readFileSync(join(WORKSPACE, "package.json"), "utf8"));
 check("package name is scoped", pkg.name === SCOPED, pkg.name);
-check("version is 0.7.1-bi.6", pkg.version === "0.7.1-bi.6", pkg.version);
+check("version is 1.0.0", pkg.version === "1.0.0", pkg.version);
 check("dsh.client.platform = web", pkg.dsh?.client?.platform === "web");
 check("client bundle dependency declared",
   pkg.dsh?.client?.inject?.includes("@deepseek-ai/dsh-client-connection"),
@@ -117,7 +117,7 @@ const patch = readFileSync(join(WORKSPACE, "cordis.patch.yml"), "utf8");
 const patchName = (patch.split(/\r?\n/).find((l) => /^\s*name:/.test(l)) ?? "")
   .replace(/^\s*name:\s*/, "").replace(/^['"]|['"]$/g, "").trim();
 check("patch name equals package name", patchName === SCOPED, patchName);
-check("patch keeps the stable plugin id", /id:\s*llm-rate-limiter/.test(patch));
+check("patch keeps the stable plugin id", /id:\s*speed-limit-general-settings/.test(patch));
 
 const clientSource = readFileSync(join(WORKSPACE, "lib", "client.js"), "utf8");
 const loadId = clientSource.match(/__ModuleLoader__\.load\(\{\s*id:\s*["']([^"']+)["']/)?.[1] ?? "";
@@ -133,8 +133,8 @@ const entryToImport = hostEntry !== undefined
 try {
   const mod = await import(new URL(`file:///${entryToImport.replace(/\\/g, "/")}`).href);
   check("host module imports", typeof mod.apply === "function");
-  check("host plugin name unchanged", mod.name === "llm-rate-limiter", String(mod.name));
-  check("settings namespace unchanged", mod.SETTINGS_NS === "llm-rate-limiter");
+  check("host plugin name unchanged", mod.name === "speed-limit-general-settings", String(mod.name));
+  check("settings namespace unchanged", mod.SETTINGS_NS === "speed-limit-general-settings");
   // 0.1.7 reads configuration from the entry's own Config, so the schema must
   // be exported on the plugin object for Cordis to build volatile references.
   check("Config schema exported for Cordis", typeof mod.Config?.["~standard"] === "object",
@@ -143,7 +143,7 @@ try {
     mod.Config?.dict?.enabled?.meta?.volatile === true &&
       mod.Config?.dict?.models?.meta?.volatile === true);
   const statusRpc = await import(new URL(`file:///${join(WORKSPACE, "lib", "status-rpc.js").replace(/\\/g, "/")}`).href);
-  check("status channel constant exported", statusRpc.CHANNEL === "/llm-rate-limiter", statusRpc.CHANNEL);
+  check("status channel constant exported", statusRpc.CHANNEL === "/speed-limit-general-settings", statusRpc.CHANNEL);
   check("channel name passes the framework pattern", /^\/[A-Za-z0-9._~-]+$/.test(statusRpc.CHANNEL));
   // v0.2.1 fallback carrier surface (the DSH 0.1.5-rc.3 regression fix).
   check("createChannelRoute exported", typeof statusRpc.createChannelRoute === "function");

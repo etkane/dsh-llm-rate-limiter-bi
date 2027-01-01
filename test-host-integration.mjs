@@ -139,9 +139,9 @@ function boot(options) {
 
 /* ══ 1. registration ═════════════════════════════════════════════════ */
 console.log("\n[1] plugin registration");
-eq("plugin name unchanged", name, "llm-rate-limiter");
-eq("settings namespace unchanged", SETTINGS_NS, "llm-rate-limiter");
-eq("channel constant", CHANNEL, "/llm-rate-limiter");
+eq("plugin name unchanged", name, "speed-limit-general-settings");
+eq("settings namespace unchanged", SETTINGS_NS, "speed-limit-general-settings");
+eq("channel constant", CHANNEL, "/speed-limit-general-settings");
 
 const h = boot();
 check("llm/stream interceptor registered", h.waterfallListeners.length === 1);
@@ -309,7 +309,7 @@ console.log("\n[9] unknown endpoint");
   const rh = r.channels.get(CHANNEL);
   const res = await rh("does-not-exist", {});
   eq("unknown endpoint ok=false", res.ok, false);
-  eq("unknown endpoint code", res.error.code, "llm-rate-limiter/unknown-endpoint");
+  eq("unknown endpoint code", res.error.code, "speed-limit-general-settings/unknown-endpoint");
 }
 
 /* ══ 10. absent services degrade silently ════════════════════════════ */

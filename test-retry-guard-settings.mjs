@@ -241,9 +241,9 @@ console.log("\n[6] saveRetryGuardConfig rejects invalid input before editing");
   await rejects("no editor -> unavailable", () => saveRetryGuardConfig(null, { config: VALID, base: {} }), "retry-guard-unavailable");
   const noEntry = { entries: () => [], editRow: async () => { throw new Error("must not run"); } };
   await rejects("missing plugin -> not-installed", () => saveRetryGuardConfig(noEntry, { config: VALID, base: {} }), "retry-guard-not-installed");
-  await rejects("payload must be object", () => saveRetryGuardConfig(editor, null), "llm-rate-limiter/retry-guard-invalid");
-  await rejects("base required", () => saveRetryGuardConfig(editor, { config: VALID }), "llm-rate-limiter/retry-guard-invalid", "缺少配置基线");
-  await rejects("invalid config never reaches editRow", () => saveRetryGuardConfig(editor, { config: { ...VALID, jitterRatio: 2 }, base: { maxRetries: 5 } }), "llm-rate-limiter/retry-guard-invalid", "jitterRatio 必须在 [0, 1] 内");
+  await rejects("payload must be object", () => saveRetryGuardConfig(editor, null), "speed-limit-general-settings/retry-guard-invalid");
+  await rejects("base required", () => saveRetryGuardConfig(editor, { config: VALID }), "speed-limit-general-settings/retry-guard-invalid", "缺少配置基线");
+  await rejects("invalid config never reaches editRow", () => saveRetryGuardConfig(editor, { config: { ...VALID, jitterRatio: 2 }, base: { maxRetries: 5 } }), "speed-limit-general-settings/retry-guard-invalid", "jitterRatio 必须在 [0, 1] 内");
   eq("editRow not called on validation failure", editor.calls.length, 0);
   eq("entry config unchanged", editor.entry.options.config.maxRetries, 5);
 }

@@ -1,10 +1,10 @@
-# dsh-llm-rate-limiter-bi
+# 限速通用设置 / dsh-speedlimitgeneralsettings-bi
 
-[![npm](https://img.shields.io/npm/v/dsh-llm-rate-limiter-bi.svg)](https://www.npmjs.com/package/dsh-llm-rate-limiter-bi)
+[![npm](https://img.shields.io/npm/v/dsh-speedlimitgeneralsettings-bi.svg)](https://www.npmjs.com/package/dsh-speedlimitgeneralsettings-bi)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-941%20passing-brightgreen.svg)](test-config-schema.mjs)
+[![Tests](https://img.shields.io/badge/tests-946%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 [English](README.md) | 中文
 
@@ -17,6 +17,19 @@
 [DeepSeek Harness](https://github.com/deepseek-ai/dsh) 的**按模型 LLM 调用限速插件**，支持排队/拒绝两种节流策略，并带交互式图形配置界面。
 
 ---
+
+
+## 四个选项卡与第三方插件设置（v1.0.0）
+
+![四个选项卡](assets/four-tabs.svg)
+
+设置页分为四个选项卡：**实时展示**、**限速设置**、**dsh-llm-retry-guard 设置**、**auto-retry 设置**。
+后两项用于编辑**独立的第三方插件**配置，不属于本插件的限速参数；每张卡片均注明归属插件、功能简介与安装渠道：
+
+- `@dongasai/dsh-llm-retry-guard` —— 流中断、坏采样时的兜底重试与工具参数修补；可在 DSH 插件市场或
+  https://github.com/dongasai/dsh-llm-retry-guard 安装。
+- `dsh-auto-retry`（Mark930209/GoDSH）—— 请求失败自动重试与会话失败自动续跑；可在 DSH 插件市场或
+  https://github.com/Mark930209/GoDSH/tree/main/plugins/auto-retry 安装。
 
 ## 功能
 
@@ -144,9 +157,9 @@ llm-retry-guard:
 ### 方式 1：npm（推荐）
 
 ```bash
-dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> dsh-speedlimitgeneralsettings-bi
 # 或在该 profile 目录内：
-pnpm add dsh-llm-rate-limiter-bi
+pnpm add dsh-speedlimitgeneralsettings-bi
 ```
 
 ### 方式 2：本地路径（开发）
@@ -165,7 +178,7 @@ dsh plugin add ./path/to/dsh-llm-rate-limiter   # 默认 profile
 ### 方式 3：从 GitHub 安装
 
 ```bash
-dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> github:etkane/dsh-speedlimitgeneralsettings-bi
 ```
 
 > ⚠️ **重要**：从 Git 安装的插件在首次安装时会被 pnpm 的 `allowBuilds` 限制拦下。
@@ -175,7 +188,7 @@ dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
 > ```yaml
 > pnpm:
 >   allowBuilds:
->     - 'dsh-llm-rate-limiter-bi'
+>     - 'dsh-speedlimitgeneralsettings-bi'
 > ```
 >
 > 然后重新执行安装命令。

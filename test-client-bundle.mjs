@@ -41,15 +41,19 @@ const Fragment = Symbol("Fragment");
 
 /** Per-function-component hook storage, indexed by render order. */
 const compSlots = [];
-let compCursor = 0;
+const compSlotsByKey = new Map();
+const compOrdinal = new Map();
+let slotPath = "";
 let dirty = false;
 
 function currentSlots() {
-  const index = compCursor++;
-  if (compSlots[index] === undefined) {
-    compSlots[index] = { hooks: [], cursor: 0, cleanups: [], pendingEffects: [] };
+  let slots = compSlotsByKey.get(slotPath);
+  if (slots === undefined) {
+    slots = { hooks: [], cursor: 0, cleanups: [], pendingEffects: [] };
+    compSlotsByKey.set(slotPath, slots);
+    compSlots.push(slots);
   }
-  return compSlots[index];
+  return slots;
 }
 
 const reactMock = {
@@ -70,7 +74,7 @@ const reactMock = {
     const h = slots.cursor++;
     const prev = slots.hooks[h];
     const changed = prev === undefined || deps === undefined
-      || deps.length !== (prev.deps?.length ?? -1)
+      || deps.length !== (prev?.deps?.length ?? -1)
       || deps.some((d, i) => d !== prev.deps[i]);
     if (changed) {
       if (typeof prev?.cleanup === "function") prev.cleanup();
@@ -99,8 +103,15 @@ function renderNode(node) {
   if (typeof node !== "object") return node;
   if (typeof node.type === "function") {
     if (shouldCapture !== null && node.type === shouldCapture) capturedComponents.push(node.type);
+    const fn = node.type;
+    const ordinal = (compOrdinal.get(fn) ?? 0) + 1;
+    compOrdinal.set(fn, ordinal);
+    const prevPath = slotPath;
+    slotPath = prevPath + "/" + (fn.name || "anon") + "#" + ordinal;
     const out = node.type(node.props);
-    return renderNode(out);
+    const rendered = renderNode(out);
+    slotPath = prevPath;
+    return rendered;
   }
   return { ...node, props: { ...node.props, children: renderNode(node.props.children) } };
 }
@@ -136,14 +147,15 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Mount a component and settle its state to a fixpoint. */
 async function mount(Component, props) {
   compSlots.length = 0;
-  compCursor = 0;
+  compSlotsByKey.clear();
   return await rerender(Component, props);
 }
 /** Re-render the mounted tree without resetting hook state (like React's update pass). */
 async function rerender(Component, props) {
   let tree = null;
   for (let pass = 0; pass < 30; pass += 1) {
-    compCursor = 0;
+    compOrdinal.clear();
+    slotPath = "";
     for (const slots of compSlots) if (slots) slots.cursor = 0;
     dirty = false;
     tree = renderNode(createElement(Component, props));
@@ -245,7 +257,7 @@ check("stylesheet defines the phase + chip states",
   appendedTags[0]?.textContent.includes(".rlr-chipWarn") && appendedTags[0]?.textContent.includes(".rlr-phaseLive"));
 /* ══ 2. module surface ═══════════════════════════════════════════════ */
 console.log("\n[2] module exports");
-eq("exports.name", mod.name, "llm-rate-limiter");
+eq("exports.name", mod.name, "speed-limit-general-settings");
 check("exports.apply is a function", typeof mod.apply === "function");
 check("exports.inject is an array", Array.isArray(mod.inject));
 check("inject includes slots", mod.inject.includes("slots"));
@@ -304,7 +316,7 @@ function makeContext({ get = () => undefined, served = true, controller = undefi
         return register(new Set(list));
       },
       // The live ConfigFormController for this entry (sidebar visibility reads it).
-      get: (name) => (name === "llm-rate-limiter" ? controller : undefined),
+      get: (name) => (name === "speed-limit-general-settings" ? controller : undefined),
     },
     slots: {
       // Real Host semantics: register returns a disposer; inject returns a
@@ -403,16 +415,16 @@ eq("three slots registered (card, main page, sidebar entry) by default",
 const registration = regOf(applied, "plugins.item");
 check("the plugins.item slot was registered", registration !== undefined);
 eq("slot name", registration.meta.name, "plugins.item");
-eq("slot id is the settings namespace (= profile entry id)", registration.meta.id, "llm-rate-limiter");
+eq("slot id is the settings namespace (= profile entry id)", registration.meta.id, "speed-limit-general-settings");
 eq("slot order parks it after the official pages", registration.meta.order, 900);
 check("slot declares a label thunk", typeof registration.meta.label === "function");
 eq("slot declares the plugin locale namespace", registration.meta.locale, mod.NS);
 check("slot declares inject()", typeof registration.meta.inject === "function");
-const mainRegistration = regOf(applied, "main", "llm-rate-limiter");
+const mainRegistration = regOf(applied, "main", "speed-limit-general-settings");
 check("main slot registered under the plugin panel key", mainRegistration !== undefined);
-const sidebarRegistration = regOf(applied, "sidebar.panellist", "llm-rate-limiter");
+const sidebarRegistration = regOf(applied, "sidebar.panellist", "speed-limit-general-settings");
 check("sidebar.panellist slot registered by default (sidebarPanel defaults on)", sidebarRegistration !== undefined);
-eq("sidebar entry id", sidebarRegistration?.meta.id, "llm-rate-limiter");
+eq("sidebar entry id", sidebarRegistration?.meta.id, "speed-limit-general-settings");
 eq("sidebar entry order", sidebarRegistration?.meta.order, 90);
 check("sidebar entry declares label thunk", typeof sidebarRegistration?.meta.label === "function");
 eq("sidebar entry label resolves to title", sidebarRegistration?.meta.label(), "title");
@@ -566,7 +578,7 @@ console.log("\n[5a] blacklist / whitelist for unconfigured models");
   check("off mode explains every unconfigured model uses the general rule",
     treeText.includes("未启用黑名单/白名单：所有未单独配置的模型均按默认配置限速。"));
   check("disabled checkbox for sidebar display is offered",
-    treeText.includes("在左侧「扩展」栏显示「LLM 调用限速」入口"));
+    treeText.includes("在左侧「扩展」栏显示「限速通用设置」入口"));
 
   // Switching listMode with onlyListed=false writes one op.
   listSelect.props.onChange({ target: { value: "blacklist" } });
@@ -934,7 +946,7 @@ const liveClasses = classesOf(liveTree);
 await flush();
 
 check("expanded page renders the status panel", liveText.includes("实时状态"));
-check("snapshot was requested over the status channel", liveRpc.calls.some((c) => c[0] === "/llm-rate-limiter" && c[1] === "snapshot"));
+check("snapshot was requested over the status channel", liveRpc.calls.some((c) => c[0] === "/speed-limit-general-settings" && c[1] === "snapshot"));
 check("live phase badge shown", liveText.includes("实时"));
 check("request chip", liveText.includes("请求 42"));
 check("granted chip", liveText.includes("通过 38"));
@@ -969,7 +981,7 @@ const resetBtn = buttonsOf(liveTree).find((b) => textOf(b).includes("清零"));
 resetBtn.props.onClick();
 await flush();
 check("reset posts to the reset endpoint",
-  liveRpc.calls.some((c) => c[0] === "/llm-rate-limiter" && c[1] === "reset"));
+  liveRpc.calls.some((c) => c[0] === "/speed-limit-general-settings" && c[1] === "reset"));
 unmount();
 
 /* ══ 7b. per-model rule hints + colour tones ═══════════════════════════ */
@@ -984,7 +996,7 @@ console.log("\n[7b] model rule hints and colour tones");
     const rpc = makeRpc({ snapshot: snapshotValue });
     const h = makeContext({ get: rpc.ctxGet });
     mod.apply(h.ctx);
-    const card = regOf(h, "plugins.item", "llm-rate-limiter");
+    const card = regOf(h, "plugins.item", "speed-limit-general-settings");
     const injected = card.meta.inject();
     const tree = await mountExpanded({ view: "page", form: makeForm(cfgValue), t: (k) => k, statusCall: injected.statusCall });
     const rows = collect(tree, (n) => typeof n.props?.className === "string" && n.props.className.split(" ").includes("rlr-mRow"));
@@ -1244,8 +1256,8 @@ console.log("\n[11] left sidebar entry follows sidebarPanel live");
   const h = makeContext({ controller });
   mod.apply(h.ctx);
   eq("default-on config registers card + main + sidebar", h.registered.map((r) => r.meta.name).join(","), "plugins.item,main,sidebar.panellist");
-  let side = regOf(h, "sidebar.panellist", "llm-rate-limiter");
-  eq("sidebar entry id (= main panel key)", side?.meta.id, "llm-rate-limiter");
+  let side = regOf(h, "sidebar.panellist", "speed-limit-general-settings");
+  eq("sidebar entry id (= main panel key)", side?.meta.id, "speed-limit-general-settings");
   eq("sidebar entry order", side?.meta.order, 90);
   eq("sidebar entry label", side?.meta.label(), "title");
   check("sidebar entry carries a function component", typeof side?.component === "function");
@@ -1263,7 +1275,7 @@ console.log("\n[11] left sidebar entry follows sidebarPanel live");
   controller.setSnapshot((snap) => ({ ...snap, value: { ...snap.value, sidebarPanel: false } }));
   eq("sidebarPanel=false removes only the sidebar entry",
     h.registered.map((r) => r.meta.name).join(","), "plugins.item,main");
-  check("main page stays registered when sidebar hides", regOf(h, "main", "llm-rate-limiter") !== undefined);
+  check("main page stays registered when sidebar hides", regOf(h, "main", "speed-limit-general-settings") !== undefined);
   check("plugin card stays registered when sidebar hides", regOf(h, "plugins.item") !== undefined);
 
   // Host flips it back → entry returns.
@@ -1288,7 +1300,7 @@ console.log("\n[11] left sidebar entry follows sidebarPanel live");
   eq("sidebarPanel=false at startup registers only card + main",
     h.registered.map((r) => r.meta.name).join(","), "plugins.item,main");
   controller.setSnapshot((snap) => ({ ...snap, value: { ...snap.value, sidebarPanel: true } }));
-  check("later sidebarPanel=true mounts the sidebar entry", regOf(h, "sidebar.panellist", "llm-rate-limiter") !== undefined);
+  check("later sidebarPanel=true mounts the sidebar entry", regOf(h, "sidebar.panellist", "speed-limit-general-settings") !== undefined);
   h.dispose();
 }
 {
@@ -1329,7 +1341,7 @@ console.log("\n[12] sidebar main page");
   };
   const h = makeContext({ controller, get });
   mod.apply(h.ctx);
-  const main = regOf(h, "main", "llm-rate-limiter");
+  const main = regOf(h, "main", "speed-limit-general-settings");
   const inj = main.meta.inject();
   check("main inject carries the live form controller", inj.form === controller);
   check("main inject exposes statusCall", typeof inj.statusCall === "function");
@@ -1349,7 +1361,7 @@ console.log("\n[12] sidebar main page");
   back.props.onClick();
   eq("back button returns to the conversation panel", JSON.stringify(layoutCalls), JSON.stringify([null]));
   check("main page status polling reaches the status channel",
-    rpc.calls.some((c) => c[0] === "/llm-rate-limiter" && c[1] === "snapshot"));
+    rpc.calls.some((c) => c[0] === "/speed-limit-general-settings" && c[1] === "snapshot"));
 
   // Config snapshot pushed through the controller re-renders the page.
   controller.setSnapshot((snap) => ({ ...snap, value: { ...snap.value, enabled: false } }));
@@ -1631,7 +1643,7 @@ console.log("\n[13b] picker shows billing variants by visible name");
   const sH = makeContext({ get: (svc) => svc === "modelDirectories"
     ? { catalogState: statusStore, refreshCatalog: () => Promise.resolve() } : sRpc.ctxGet(svc) });
   mod.apply(sH.ctx);
-  const sCard = regOf(sH, "plugins.item", "llm-rate-limiter");
+  const sCard = regOf(sH, "plugins.item", "speed-limit-general-settings");
   const sInjected = sCard.meta.inject();
   const sTree = await mountExpanded({
     view: "page", t: (k) => k, statusCall: sInjected.statusCall,
@@ -1722,7 +1734,7 @@ console.log("\n[14] list picker — batch selection for blacklist/whitelist");
 /* ══ 15. stylesheet hot-refresh keeps a single tag but replaces stale CSS ══ */
 console.log("\n[15] stylesheet hot refresh");
 {
-  const existingTag = { dataset: { plugin: "dsh-llm-rate-limiter", pluginCss: "@dsh-llm-rate-limiter/rate-limiter-card.css" }, textContent: ".rlr-old{display:none}" };
+  const existingTag = { dataset: { plugin: "dsh-speed-limit-general-settings", pluginCss: "@dsh-speed-limit-general-settings/rate-limiter-card.css" }, textContent: ".rlr-old{display:none}" };
   let appends = 0;
   const registered2 = new Map();
   const sb = {
@@ -1803,9 +1815,9 @@ console.log("\n[16] retry-guard settings bridge card");
   check("external plugin badge shown", text.includes("外部插件"));
   check("attribution names owning package", text.includes("@dongasai/dsh-llm-retry-guard"));
   check("attribution names entry id", text.includes("条目 id：llm-retry-guard"));
-  check("clarifies fields do not belong to rate limiter", text.includes("不是 LLM 调用限速的设置"));
+  check("clarifies fields do not belong to rate limiter", text.includes("不是「限速通用设置」的限速参数"));
   const readCall = calls.find((c) => c.endpoint === "retry-guard");
-  check("retry-guard read call uses status channel", readCall?.channel === "/llm-rate-limiter");
+  check("retry-guard read call uses status channel", readCall?.channel === "/speed-limit-general-settings");
   const link = collect(tree, (n) => n.type === "a" && textOf(n).includes("配置说明"))[0];
   eq("repo link href", link?.props.href, "https://github.com/dongasai/dsh-llm-retry-guard#readme");
 
@@ -1905,7 +1917,7 @@ console.log("\n[16] retry-guard settings bridge card");
   btnByText(tree, "再次读取").props.onClick();
   await settle();
   eq("retry read recovers form", controlByText(tree, "全局重试次数（maxRetries）")?.props.value, "5");
-  check("retry read hides failure", !textOf(tree).includes("读取失败："));
+  check("retry read hides failure", !textOf(tree).includes("读取失败："), textOf(tree).slice(-300));
   unmount();
 
   // Save path where the host applies the change and then hot-reloads the
@@ -1961,7 +1973,7 @@ console.log("\n[14] log rule tones and quick actions");
   const rpc = makeRpc({ snapshot: logSnap });
   const h = makeContext({ get: rpc.ctxGet });
   mod.apply(h.ctx);
-  const card = regOf(h, "plugins.item", "llm-rate-limiter");
+  const card = regOf(h, "plugins.item", "speed-limit-general-settings");
   const injected = card.meta.inject();
   const cfg = { ...CONFIG, models: { "p/dedicated": { maxConcurrent: 1 } } };
   let tree = await mountExpanded({ view: "page", form: makeForm(cfg), t: (k) => k, statusCall: injected.statusCall });
@@ -2026,7 +2038,7 @@ console.log("\n[15] Chinese variant key display");
   const rpc = makeRpc({ snapshot: paidSnap });
   const h = makeContext({ get: rpc.ctxGet });
   mod.apply(h.ctx);
-  const injected = regOf(h, "plugins.item", "llm-rate-limiter").meta.inject();
+  const injected = regOf(h, "plugins.item", "speed-limit-general-settings").meta.inject();
   const form = makeForm(CONFIG);
   const tree = await mountExpanded({ view: "page", form, t: (k) => k, statusCall: injected.statusCall });
   await flush();

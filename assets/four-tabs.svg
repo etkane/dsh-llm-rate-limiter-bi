@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <rect width="960" height="360" rx="16" fill="#f7f9fc"/>
+  <rect x="24" y="24" width="912" height="312" rx="12" fill="#ffffff" stroke="#d9e2ec" stroke-width="2"/>
+  <rect x="24" y="24" width="912" height="56" rx="12" fill="#eef3fa"/>
+  <text x="48" y="59" font-size="21" font-weight="700" fill="#1b365d">限速通用设置 · General Speed Limit Settings</text>
+  <rect x="48" y="96" width="196" height="44" rx="8" fill="#2563eb"/>
+  <text x="146" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">实时展示 Live</text>
+  <rect x="252" y="96" width="196" height="44" rx="8" fill="#e2e8f0"/>
+  <text x="350" y="124" text-anchor="middle" font-size="16" font-weight="600" fill="#334155">限速设置 Limits</text>
+  <rect x="456" y="96" width="228" height="44" rx="8" fill="#e2e8f0"/>
+  <text x="570" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#334155">dsh-llm-retry-guard 设置</text>
+  <rect x="692" y="96" width="220" height="44" rx="8" fill="#e2e8f0"/>
+  <text x="802" y="124" text-anchor="middle" font-size="16" font-weight="600" fill="#334155">auto-retry 设置</text>
+  <rect x="48" y="156" width="864" height="156" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="68" y="176" width="404" height="116" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="86" y="203" font-size="15" font-weight="700" fill="#0f172a">本插件自身参数 / Own settings</text>
+  <text x="86" y="229" font-size="13" fill="#475569">并发 · RPM · 突发容量 · 黑白名单</text>
+  <text x="86" y="252" font-size="13" fill="#475569">模型专属规则 · 实时状态与日志</text>
+  <text x="86" y="275" font-size="13" fill="#475569">Concurrency · RPM · Burst · Rules</text>
+  <rect x="492" y="176" width="400" height="116" rx="8" fill="#fff" stroke="#93c5fd" stroke-dasharray="6 4"/>
+  <text x="510" y="203" font-size="15" font-weight="700" fill="#1d4ed8">第三方插件设置 / Third-party plugins</text>
+  <text x="510" y="229" font-size="13" fill="#475569">注明安装渠道与功能简介</text>
+  <text x="510" y="252" font-size="13" fill="#475569">@dongasai/dsh-llm-retry-guard</text>
+  <text x="510" y="275" font-size="13" fill="#475569">dsh-auto-retry (Mark930209/GoDSH)</text>
+</svg>

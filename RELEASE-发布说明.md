@@ -1,12 +1,12 @@
-# dsh-llm-rate-limiter-bi 发布说明 / Release Notes
+# dsh-speedlimitgeneralsettings-bi 发布说明 / Release Notes
 
 > **作者 / Author**：BiCang  
 > **日期 / Date**：2026-12-31  
-> **版本 / Version**：`0.7.1-bi.6`  
+> **版本 / Version**：`1.0.0`  
 > **适用 / Applies to**：DeepSeek Harness（DSH）0.1.0+  
-> **成品目录 / Folder**：`D:\work\dsh-llm-rate-limiter-bi`  
-> **仓库 / Repo**：https://github.com/etkane/dsh-llm-rate-limiter-bi  
-> **npm 包 / Package**：`dsh-llm-rate-limiter-bi`
+> **成品目录 / Folder**：`D:\work\dsh-speedlimitgeneralsettings-bi`  
+> **仓库 / Repo**：https://github.com/etkane/dsh-speedlimitgeneralsettings-bi  
+> **npm 包 / Package**：`dsh-speedlimitgeneralsettings-bi`
 
 > **【来源】程序 / Upstream attribution**：本项目衍生自 **[Leafyezi233/dsh-llm-rate-limiter](https://github.com/Leafyezi233/dsh-llm-rate-limiter)**
 > （基线版本 `0.7.0`，npm 包名 `@leaf233/dsh-llm-rate-limiter`，MIT 许可；
@@ -14,17 +14,25 @@
 > 详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)）。
 > 项目名加后缀 `-bi` 以示区别，衍生关系详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
 
-> **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-llm-rate-limiter-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
+> **v0.7.0-bi.2 修订**：修正 `cordis.patch.yml` 的 `name` 为 `dsh-speedlimitgeneralsettings-bi`（与包名一致），保留稳定的插件 `id: llm-rate-limiter`，使安装校验与作为独立衍生包加载均通过。
 > **v0.7.1-bi.1 修订 / Revision**：旧配置 `strategy: "unlimited"` + 专属模型自动按 `unlimited-with-dedicated` 生效并染色，修复 `workbuddy-global/hy4.1-flash` 等专属规则未生效问题；显式选择「不含模型专属设置」写入 `strictUnlimited: true` 才全部放行；「+ 从列表选择」模型选择器改为 `position: fixed` 置顶模态弹窗，修复点不开问题。`npm test`：**931 passed, 0 failed**。
 > **v0.7.1-bi.2 修订 / Revision**：实时状态面板全面中文化（事件、命中规则、滑动窗口速率）；模型键中的 `-paid` / `-free` 后缀在界面显示为「收费变体」/「免费变体」，不再露出英文 `paid`，鼠标悬停可查看真实键，复制与「设为专属」仍使用精确真实键。`npm test`：**936 passed, 0 failed**。
 > **v0.7.1-bi.3 修订 / Revision**：策略名称简化为「全不限制」（`unlimited` + `strictUnlimited: true`，可真正选中并持久化）与「只限专属」（`unlimited-with-dedicated`，仅专属规则生效）；实时状态徽章显示当前全局真实规则，颜色仍表示是否受限/有专属规则；事件与模型行增加来源对话标题（优先 `ctx.sessionTitle`，回退首条用户消息）。`npm test`：**941 passed, 0 failed**。
-> **v0.7.1-bi.4 修订 / Revision**：在 README（中/英文）、CHANGELOG、LICENSE 与发布说明中补齐原插件引用声明（原项目、基线版本、原作者版权、MIT 许可与 NOTICE 链接），并把 README 徽章/安装命令更正为 `dsh-llm-rate-limiter-bi`。`npm test`：**941 passed, 0 failed**。
+> **v0.7.1-bi.4 修订 / Revision**：在 README（中/英文）、CHANGELOG、LICENSE 与发布说明中补齐原插件引用声明（原项目、基线版本、原作者版权、MIT 许可与 NOTICE 链接），并把 README 徽章/安装命令更正为 `dsh-speedlimitgeneralsettings-bi`。`npm test`：**941 passed, 0 failed**。
 > **v0.7.1-bi.5 修订 / Revision**：「颜色说明」下方的模型行精简为紧凑单行，增加用途说明，缩小行高与间距，隐藏副键（悬停显示，真实键仍在 title/data-key）；未调用模型不再单独占一整行参数说明。`npm test`：**943 passed, 0 failed**。
+> **v1.0.0 修订 / Revision**：程序更名为「限速通用设置」，包名改为 `dsh-speedlimitgeneralsettings-bi`，GitHub 仓库更名为 `etkane/dsh-speedlimitgeneralsettings-bi`，npm 旧包撤回后重发、插件市场旧提交撤回后重发。设置页改为四个选项卡（实时展示／限速设置／dsh-llm-retry-guard 设置／auto-retry 设置），新增 `dsh-auto-retry` 配置桥接，第三方插件卡片均注明安装渠道与功能简介，简介页保留原插件来源声明。`npm test`：**946 passed, 0 failed**；`verify-install`：**33 passed, 0 failed**。
+
 > **v0.7.1-bi.6 修订 / Revision**：修复 DSH 0.4.1 升级后「连接中断，重试中… / 读取失败：transport failure for /llm-rate-limiter/retry-guard: HTTP 405」。插件读取器注入 `["connection", "webServer"]` 以复用 `rpc.handle` 的 `auth:"required"` 通道，无旧版 `connection.requestRejection` 时改用 `connection.admit` 兜底鉴权；在真实 `dsh-client-connection@0.4.1-alpha.1` 拓扑下验证通道挂载成功。`npm test`：**946 passed, 0 failed**。
 
 ---
 
 ## 一、中文说明
+
+### 0. 四个选项卡与第三方插件归属
+
+![四个选项卡](assets/four-tabs.svg)
+
+「实时展示」「限速设置」为本插件自身功能；「dsh-llm-retry-guard 设置」与「auto-retry 设置」分别编辑 `@dongasai/dsh-llm-retry-guard`（流中断与坏采样兜底重试、工具参数修补，DSH 插件市场 / https://github.com/dongasai/dsh-llm-retry-guard）与 `dsh-auto-retry`（请求失败自动重试与会话失败自动续跑，DSH 插件市场 / https://github.com/Mark930209/GoDSH/tree/main/plugins/auto-retry）的配置，保存时经 DSH 配置编辑器写入当前 profile 并重载目标插件，不改限速配置。
 
 本衍生版在保留原版「按模型独立并发 / RPM / 突发限流、排队与拒绝、图形化配置、实时状态面板」的基础上，重点修复了**规则优先级**与**同模型多计费变体识别**两类实际使用问题，并补齐日志可配置与中文提示。
 
@@ -70,10 +78,10 @@
 
 ```bash
 # npm 安装（推荐）
-dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> dsh-speedlimitgeneralsettings-bi
 
 # GitHub 安装
-dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> github:etkane/dsh-speedlimitgeneralsettings-bi
 ```
 
 > 内部服务标识 `llm-rate-limiter`、HTTP 路径与配置字段保持与原版兼容，可与原版方案对照使用。
@@ -115,9 +123,9 @@ This `-bi` derivative builds on **Leafyezi233/dsh-llm-rate-limiter** (`0.7.0`, M
 - v0.7.1-bi.6 regression: `npm test` **946 passed, 0 failed** (real `dsh-client-connection@0.4.1-alpha.1` topology: `/llm-rate-limiter` channel mounted, webServer auth delegation and `admit` fallback fence).
 
 ```bash
-dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> dsh-speedlimitgeneralsettings-bi
 # or
-dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> github:etkane/dsh-speedlimitgeneralsettings-bi
 ```
 
 Internal service id `llm-rate-limiter`, HTTP routes and config fields remain compatible with the upstream plugin.

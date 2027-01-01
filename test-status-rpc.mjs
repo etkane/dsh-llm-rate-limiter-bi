@@ -80,7 +80,7 @@ console.log("\n[1] envelope helpers");
 /* ── 2. channel name ─────────────────────────────────────────────────── */
 console.log("\n[2] channel name");
 {
-  eq("CHANNEL value", CHANNEL, "/llm-rate-limiter");
+  eq("CHANNEL value", CHANNEL, "/speed-limit-general-settings");
   check("CHANNEL matches framework pattern /^\\/[A-Za-z0-9._~-]+$/", /^\/[A-Za-z0-9._~-]+$/.test(CHANNEL), CHANNEL);
   check("CHANNEL is not the reserved /api", CHANNEL !== "/api");
 }
@@ -128,12 +128,12 @@ console.log("\n[5] unknown endpoint");
 
   const r = await handler("nope", {});
   eq("unknown endpoint ok=false", r.ok, false);
-  eq("unknown endpoint code", r.error.code, "llm-rate-limiter/unknown-endpoint");
+  eq("unknown endpoint code", r.error.code, "speed-limit-general-settings/unknown-endpoint");
   check("unknown endpoint message mentions endpoint", r.error.message.includes("nope"), r.error.message);
 
   const r2 = await handler("", {});
   eq("empty endpoint rejected", r2.ok, false);
-  eq("empty endpoint code", r2.error.code, "llm-rate-limiter/unknown-endpoint");
+  eq("empty endpoint code", r2.error.code, "speed-limit-general-settings/unknown-endpoint");
 }
 
 /* ── 6. JSON-safety of every envelope ────────────────────────────────── */
@@ -249,10 +249,10 @@ console.log("\n[11] retry-guard endpoints");
   const unwired = createStatusChannel({ buildSnapshot: h.buildSnapshot, resetTotals: h.resetTotals });
   const readUnwired = await unwired("retry-guard", {});
   check("unwired read fails", readUnwired.ok === false);
-  eq("unwired read code", readUnwired.error.code, "llm-rate-limiter/retry-guard-unavailable");
+  eq("unwired read code", readUnwired.error.code, "speed-limit-general-settings/retry-guard-unavailable");
   const saveUnwired = await unwired("retry-guard-save", { config: {}, base: {} });
   check("unwired save fails", saveUnwired.ok === false);
-  eq("unwired save code", saveUnwired.error.code, "llm-rate-limiter/retry-guard-unavailable");
+  eq("unwired save code", saveUnwired.error.code, "speed-limit-general-settings/retry-guard-unavailable");
 
   const view = { available: true, plugin: { id: "llm-retry-guard" }, config: { maxRetries: 5 }, raw: {} };
   let savedPayload;
@@ -280,7 +280,7 @@ console.log("\n[11] retry-guard endpoints");
   eq("read error code preserved", readErr.error.code, "retry-guard-not-installed");
   eq("read error message preserved", readErr.error.message, "not installed");
   const saveErr = await throwing("retry-guard-save", payload);
-  eq("save unknown error code fallback", saveErr.error.code, "llm-rate-limiter/retry-guard-failed");
+  eq("save unknown error code fallback", saveErr.error.code, "speed-limit-general-settings/retry-guard-failed");
   eq("save plain error message preserved", saveErr.error.message, "plain failure");
   eq("wired endpoint does not alter snapshot/reset", h.buildSnapshot().totals.requests, 0);
 }

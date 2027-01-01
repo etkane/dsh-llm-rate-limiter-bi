@@ -1,10 +1,10 @@
-# dsh-llm-rate-limiter-bi
+# 限速通用设置 / dsh-speedlimitgeneralsettings-bi
 
-[![npm](https://img.shields.io/npm/v/dsh-llm-rate-limiter-bi.svg)](https://www.npmjs.com/package/dsh-llm-rate-limiter-bi)
+[![npm](https://img.shields.io/npm/v/dsh-speedlimitgeneralsettings-bi.svg)](https://www.npmjs.com/package/dsh-speedlimitgeneralsettings-bi)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![DSH 0.1.0+](https://img.shields.io/badge/DSH-0.1.0%2B-brightgreen.svg)
 [![Cordis 4.x](https://img.shields.io/badge/Cordis-%3E%3D4.0.0-brightgreen.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-941%20passing-brightgreen.svg)](test-config-schema.mjs)
+[![Tests](https://img.shields.io/badge/tests-946%20passing-brightgreen.svg)](test-config-schema.mjs)
 
 English | [中文](README.zh.md)
 
@@ -17,6 +17,23 @@ English | [中文](README.zh.md)
 Per-model LLM call rate limiter for [DeepSeek Harness](https://github.com/deepseek-ai/dsh) with queue/reject support and interactive GUI configuration.
 
 ---
+
+
+## Four tabs & third-party plugin settings (v1.0.0)
+
+![Four tabs](assets/four-tabs.svg)
+
+The settings UI is organised into four tabs: **实时展示 / Live**, **限速设置 / Limits**,
+**dsh-llm-retry-guard 设置**, and **auto-retry 设置**. The last two tabs edit
+**separate third-party plugins**, not this plugin's rate-limit rules; each card
+states the owning plugin's name, what it does, and where to install it:
+
+- `@dongasai/dsh-llm-retry-guard` — stream-interruption / malformed-sample salvage
+  retries and tool-argument repair; install from the DSH plugin market or
+  https://github.com/dongasai/dsh-llm-retry-guard.
+- `dsh-auto-retry` (Mark930209/GoDSH) — automatic retry on failed requests and
+  automatic session continuation on failure; install from the DSH plugin market or
+  https://github.com/Mark930209/GoDSH/tree/main/plugins/auto-retry.
 
 ## Features
 
@@ -145,9 +162,9 @@ llm-retry-guard:
 ### Option 1: npm (recommended)
 
 ```bash
-dsh plugin add <your-profile> dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> dsh-speedlimitgeneralsettings-bi
 # or, inside the profile directory:
-pnpm add dsh-llm-rate-limiter-bi
+pnpm add dsh-speedlimitgeneralsettings-bi
 ```
 
 ### Option 2: local path (development)
@@ -166,7 +183,7 @@ dsh plugin add ./path/to/dsh-llm-rate-limiter   # default profile
 ### Option 3: from GitHub
 
 ```bash
-dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
+dsh plugin add <your-profile> github:etkane/dsh-speedlimitgeneralsettings-bi
 ```
 
 > ⚠️ **Important**: Git-hosted plugins are blocked by pnpm's `allowBuilds` restriction on first install. If the install fails, check the error message for the exact key pnpm suggests, then add it to your profile's `pnpm-workspace.yaml`:
@@ -174,7 +191,7 @@ dsh plugin add <your-profile> github:etkane/dsh-llm-rate-limiter-bi
 > ```yaml
 > pnpm:
 >   allowBuilds:
->     - 'dsh-llm-rate-limiter-bi'
+>     - 'dsh-speedlimitgeneralsettings-bi'
 > ```
 >
 > Then re-run the install command.

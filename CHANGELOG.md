@@ -14,6 +14,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.0] - 2027-01-01
+
+### Added
+
+- **四个选项卡** —— 「实时展示」「限速设置」「dsh-llm-retry-guard 设置」「auto-retry 设置」；新增 `dsh-auto-retry` 配置桥接卡片（读取/校验/保存并热重载目标插件）。
+- **第三方插件归属说明** —— 两个外部设置卡片均注明归属插件、功能简介、安装渠道（DSH 插件市场与 GitHub 仓库），并明确其参数不属于本插件的限速配置。
+
+### Changed
+
+- **更名与重新发布** —— 程序更名为「限速通用设置」，npm 包名改为 `dsh-speedlimitgeneralsettings-bi`，GitHub 仓库更名为 `etkane/dsh-speedlimitgeneralsettings-bi`；旧包 `dsh-llm-rate-limiter-bi` 从 npm 撤回，旧市场提交撤回后重发。
+- 新增中英文图文 `assets/four-tabs.svg` 与 v1.0.0 发布说明（作者 BiCang）。
+
 ## [0.7.1-bi.6] - 2027-01-01
 
 ### Fixed
@@ -33,7 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Added explicit upstream attribution (project, baseline `0.7.0`, npm package,
   MIT License, Copyright (c) 2025 Leafyezi233, NOTICE link) to README.md,
   README.zh.md, CHANGELOG.md, LICENSE and RELEASE-发布说明.md.
-- Updated README badges and install commands to `dsh-llm-rate-limiter-bi`.
+- Updated README badges and install commands to `dsh-speedlimitgeneralsettings-bi`.
 
 ## [0.7.1-bi.3] - 2026-12-31
 

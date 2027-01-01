@@ -143,7 +143,7 @@ console.log("\n[1] real HTTP — route present, fence enforced");
   try {
     // Before the fix this answered 405 (the fallback had no route to match).
     const denied = await post(live.base, `${CHANNEL}/snapshot`, clientRequest("snapshot"));
-    check("POST /llm-rate-limiter/snapshot is no longer 405 (route exists)", denied.status !== 405, `status ${denied.status}`);
+    check("POST /speed-limit-general-settings/snapshot is no longer 405 (route exists)", denied.status !== 405, `status ${denied.status}`);
     eq("unauthenticated request is refused with 401", denied.status, 401);
     eq("401 body comes from the framework fence", denied.body, "unauthorized");
 
@@ -176,7 +176,7 @@ console.log("\n[2] real HTTP — authenticated round trip");
     const unknown = await post(live.base, `${CHANNEL}/nope`, clientRequest("nope"));
     eq("unknown endpoint -> 200 with a failure envelope", unknown.status, 200);
     eq("unknown endpoint ok=false", unknown.json?.result?.ok, false);
-    eq("unknown endpoint code", unknown.json?.result?.error?.code, "llm-rate-limiter/unknown-endpoint");
+    eq("unknown endpoint code", unknown.json?.result?.error?.code, "speed-limit-general-settings/unknown-endpoint");
 
     // The protocol rules the framework enforces must hold here too.
     const mismatch = await post(live.base, `${CHANNEL}/snapshot`, clientRequest("other"));

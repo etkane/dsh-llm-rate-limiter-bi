@@ -145,8 +145,8 @@ if (!helpers.real) {
 console.log("\n[1] Config export surface");
 check("Config is exported from the plugin entry", typeof apply === "function");
 check("Config is a standard-schema object", typeof Config["~standard"] === "object");
-eq("plugin name unchanged", name, "llm-rate-limiter");
-eq("settings namespace unchanged (matches the patch row id)", SETTINGS_NS, "llm-rate-limiter");
+eq("plugin name unchanged", name, "speed-limit-general-settings");
+eq("settings namespace unchanged (matches the patch row id)", SETTINGS_NS, "speed-limit-general-settings");
 
 const validated = Config["~standard"].validate({
   models: { "deepseek/deepseek-chat": { maxRpm: 3 } },

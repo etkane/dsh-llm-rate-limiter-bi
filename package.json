@@ -1,7 +1,7 @@
 {
-  "name": "dsh-llm-rate-limiter-bi",
-  "version": "0.7.1-bi.6",
-  "description": "Per-model LLM call rate limiter for DeepSeek Harness (BiCang fork of Leafyezi233/dsh-llm-rate-limiter 0.7.0): billing-variant rules, dedicated priority, unlimited modes, live status panel and retry-guard settings bridge",
+  "name": "dsh-speedlimitgeneralsettings-bi",
+  "version": "1.0.0",
+  "description": "限速通用设置 · General LLM speed limit & retry settings for DeepSeek Harness (BiCang fork of Leafyezi233/dsh-llm-rate-limiter 0.7.0): four tabs (live status, rate limits, dsh-llm-retry-guard, auto-retry), per-model rules and third-party plugin guidance",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -43,12 +43,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/etkane/dsh-llm-rate-limiter-bi.git"
+    "url": "https://github.com/etkane/dsh-speedlimitgeneralsettings-bi.git"
   },
   "bugs": {
-    "url": "https://github.com/etkane/dsh-llm-rate-limiter-bi/issues"
+    "url": "https://github.com/etkane/dsh-speedlimitgeneralsettings-bi/issues"
   },
-  "homepage": "https://github.com/etkane/dsh-llm-rate-limiter-bi#readme",
+  "homepage": "https://github.com/etkane/dsh-speedlimitgeneralsettings-bi#readme",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -59,7 +59,7 @@
     "sliding-window",
     "cordis-plugin",
     "dsh-market",
-    "dsh-llm-rate-limiter-bi",
+    "dsh-speedlimitgeneralsettings-bi",
     "fork"
   ],
   "license": "MIT",
